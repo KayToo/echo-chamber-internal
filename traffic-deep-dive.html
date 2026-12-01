@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Truth Social Traffic Deep Dive</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+    <style>
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+    line-height: 1.3;
+    color: #333;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 10px;
+    background-color: #f5f5f5;
+}
+.header {
+    background: #fff;
+    border: 1px solid #d5dde3;
+    border-radius: 8px;
+    box-shadow: 0 1px 3px rgba(44, 62, 80, 0.08);
+    padding: 20px 24px 18px;
+    margin-bottom: 16px;
+}
+.title-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 0;
+    padding-bottom: 10px;
+    border-bottom: 3px solid #2a78d6;
+}
+h1 { margin: 0; color: #2c3e50; font-size: 24px; font-weight: 650; }
+.report-mark { width: 48px; height: 48px; flex: none; border-radius: 10px; }
+.subtitle { color: #52616e; font-size: 12px; margin: 10px 0 0; }
+.subtitle a { color: #2a78d6; text-decoration: none; }
+.subtitle a:hover { text-decoration: underline; }
+.fold { margin-top: 12px; max-width: 46em; }
+.fold > summary { cursor: pointer; list-style: none; color: #2c3e50; font-size: 13px; font-weight: 400; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold > summary::before { content: "\25B8\00a0"; font-weight: 400; color: #95a5a6; }
+.fold[open] > summary::before { content: "\25BE\00a0"; }
+.fold p { margin: 10px 0 0; padding-left: 14px; max-width: 44em; box-sizing: border-box; line-height: 1.55; font-size: 14px; color: #1c2833; }
+.fold > summary + p { margin-top: 14px; }
+.ddr-card {
+    position: relative;
+    background: #fff;
+    border: 1px solid #e0e4e8;
+    border-radius: 6px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    padding: 16px 20px 14px;
+    margin: 0 0 16px;
+}
+.ddr-head { margin-bottom: 4px; }
+.ddr-title { margin: 0; font-size: 16px; font-weight: 650; color: #2c3e50; }
+.ddr-desc { margin: 2px 0 10px; color: #666; font-size: 12px; max-width: 48em; }
+.ddr-controls {
+    display: flex; align-items: center; gap: 16px;
+    margin: 0 0 12px; padding-bottom: 10px;
+    border-bottom: 1px solid #eef0f2;
+}
+.ddr-grain { display: flex; flex: 0 0 auto; gap: 10px; }
+.ddr-grain button {
+    font: inherit;
+    font-size: 12.5px;
+    color: #52616e;
+    background: transparent;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+}
+.ddr-grain button[aria-checked="true"] { color: #1c2833; font-weight: 650; }
+.ddr-marker-toggle {
+    flex: 0 0 auto; display: flex; align-items: center; gap: 5px;
+    font-size: 11.5px; color: #52616e; cursor: pointer; white-space: nowrap;
+}
+.ddr-marker-toggle input { cursor: pointer; }
+.ddr-canvas-wrap { position: relative; height: 290px; }
+.ddr-slider-row { display: flex; align-items: center; gap: 10px; flex: 1 1 auto; min-width: 0; }
+.ddr-date-label {
+    flex: 0 0 auto; color: #52616e; font-size: 11px; white-space: nowrap;
+    font-family: inherit; border: 0; background: transparent; padding: 1px 2px; margin: 0;
+    cursor: pointer;
+}
+.ddr-date-label:hover { color: #2a78d6; }
+.ddr-date-label::-webkit-calendar-picker-indicator { cursor: pointer; opacity: 0.55; margin-left: 3px; }
+.ddr-date-label::-webkit-calendar-picker-indicator:hover { opacity: 0.9; }
+.ddr-range-wrap { position: relative; height: 28px; flex: 1 1 auto; min-width: 60px; }
+.ddr-range-track, .ddr-range-fill { position: absolute; left: 0; top: 13px; height: 2px; border-radius: 1px; }
+.ddr-range-track { right: 0; background: #e5eaee; }
+.ddr-range-fill { background: #2a78d6; opacity: 0.45; }
+.ddr-range-wrap input[type="range"] {
+    position: absolute; left: 0; top: 0; width: 100%; margin: 0; height: 28px;
+    background: none; pointer-events: none; -webkit-appearance: none; appearance: none;
+}
+.ddr-range-wrap input[type="range"]::-webkit-slider-runnable-track { height: 2px; background: transparent; }
+.ddr-range-wrap input[type="range"]::-webkit-slider-thumb {
+    pointer-events: auto; -webkit-appearance: none; width: 14px; height: 14px; margin-top: -6px;
+    border-radius: 50%; background: #fff; border: 2px solid #2a78d6; cursor: grab;
+}
+.ddr-range-wrap input[type="range"]::-moz-range-track { height: 2px; background: transparent; border: 0; }
+.ddr-range-wrap input[type="range"]::-moz-range-thumb {
+    pointer-events: auto; width: 14px; height: 14px; border-radius: 50%;
+    background: #fff; border: 2px solid #2a78d6; cursor: grab;
+}
+.ddr-table-toggle {
+    margin-top: 8px; font: inherit; font-size: 11px; color: #2a78d6; background: transparent;
+    border: 0; padding: 0; cursor: pointer; text-decoration: underline;
+}
+.ddr-table-wrap { margin-top: 8px; max-height: 260px; overflow-y: auto; }
+.ddr-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.ddr-table th, .ddr-table td { text-align: right; padding: 3px 8px; border-bottom: 1px solid #f0f2f4; }
+.ddr-table th:first-child, .ddr-table td:first-child { text-align: left; }
+.ddr-table th { color: #52616e; font-weight: 650; position: sticky; top: 0; background: #fff; }
+</style>
+</head>
+<body>
+    <header class="header">
+        <div class="title-row">
+            <h1>Truth Social Traffic Deep Dive</h1>
+            <img class="report-mark" src="media/truthsocial-mark.png" width="48" height="48" alt="Truth Social" />
+        </div>
+        <div class="subtitle">Last updated: 2026-12-01 15:25:41 | <a href="report_index.html">All reports</a></div>
+        <details class="fold">
+            <summary>How these numbers are counted</summary>
+            <p>A distinct respondent is a unique account that replied at least once in that period, not a count of replies &mdash; one account replying ten times still counts once.</p>
+            <p>Top-level means a reply made directly to Trump's post; nested means a reply to someone else's reply.</p>
+            <p>A reply doesn't fully register in Truth Social's own counts until some time has passed, so the most recently tracked period on every chart is left out entirely rather than shown undercounted: the last 3 days on daily charts, and the week or month still in progress when the data was last pulled. The very first day, week and month this page has any data for are left out too, since collection started partway through each of them.</p>
+            <p>A rolling 7-day average is the average of that day and the six before it, smoothing out day-to-day patterns like weekday versus weekend.</p>
+            <p>The year-over-year chart lines up every year by day of the year (month and day), not by absolute date, so the same calendar stretch &mdash; the weeks around a midterm election, say &mdash; lines up across years regardless of which day of the week it fell on that year.</p>
+        </details>
+    </header>
+    
+    <section class="ddr-card">
+      <div class="ddr-controls">
+        <div class="ddr-grain" id="ddr-toggle-dau" role="radiogroup" aria-label="Chart granularity">
+          <button type="button" role="radio" aria-checked="true" data-grain="day">Daily</button><button type="button" role="radio" aria-checked="false" data-grain="week">Weekly</button><button type="button" role="radio" aria-checked="false" data-grain="month">Monthly</button>
+        </div>
+        <div class="ddr-slider-row">
+          <input type="date" class="ddr-date-label" id="ddr-date-start-dau" aria-label="Start date">
+          <div class="ddr-range-wrap">
+            <div class="ddr-range-track"></div>
+            <div class="ddr-range-fill" id="ddr-fill-dau"></div>
+            <input type="range" id="ddr-start-dau" aria-label="Start of range" value="0">
+            <input type="range" id="ddr-end-dau" aria-label="End of range" value="0">
+          </div>
+          <input type="date" class="ddr-date-label" id="ddr-date-end-dau" aria-label="End date">
+        </div>
+        <label class="ddr-marker-toggle">
+          <input type="checkbox" id="ddr-markers-dau" checked> Major event markers
+        </label>
+      </div>
+      <div class="ddr-head">
+        <h2 class="ddr-title" id="ddr-title-dau">Active Users</h2>
+      </div>
+      <p class="ddr-desc">Distinct accounts that replied to any Trump post.</p>
+      <div class="ddr-canvas-wrap"><canvas id="ddr-canvas-dau"></canvas></div>
+      <button type="button" class="ddr-table-toggle" id="ddr-table-toggle-dau">View as table</button>
+      <div class="ddr-table-wrap" id="ddr-table-wrap-dau" hidden>
+        <table class="ddr-table">
+          <thead><tr><th>Date</th><th>Distinct respondents</th></tr></thead>
+          <tbody id="ddr-tbody-dau"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="ddr-card">
+      <div class="ddr-controls">
+        <div class="ddr-slider-row">
+          <input type="date" class="ddr-date-label" id="ddr-date-start-roll" aria-label="Start date">
+          <div class="ddr-range-wrap">
+            <div class="ddr-range-track"></div>
+            <div class="ddr-range-fill" id="ddr-fill-roll"></div>
+            <input type="range" id="ddr-start-roll" aria-label="Start of range" value="0">
+            <input type="range" id="ddr-end-roll" aria-label="End of range" value="0">
+          </div>
+          <input type="date" class="ddr-date-label" id="ddr-date-end-roll" aria-label="End date">
+        </div>
+        <label class="ddr-marker-toggle">
+          <input type="checkbox" id="ddr-markers-roll" checked> Major event markers
+        </label>
+      </div>
+      <div class="ddr-head">
+        <h2 class="ddr-title" id="ddr-title-roll">Daily Active Users - Rolling 7-day Average</h2>
+      </div>
+      <div class="ddr-canvas-wrap"><canvas id="ddr-canvas-roll"></canvas></div>
+      <button type="button" class="ddr-table-toggle" id="ddr-table-toggle-roll">View as table</button>
+      <div class="ddr-table-wrap" id="ddr-table-wrap-roll" hidden>
+        <table class="ddr-table">
+          <thead><tr><th>Date</th><th>7-day rolling average</th></tr></thead>
+          <tbody id="ddr-tbody-roll"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="ddr-card">
+      <div class="ddr-controls">
+        <div class="ddr-grain" id="ddr-toggle-yoy" role="radiogroup" aria-label="Chart granularity">
+          <button type="button" role="radio" aria-checked="true" data-grain="day">Daily</button><button type="button" role="radio" aria-checked="false" data-grain="week">Weekly</button><button type="button" role="radio" aria-checked="false" data-grain="month">Monthly</button>
+        </div>
+        <div class="ddr-slider-row">
+          <select class="ddr-date-label" id="ddr-date-start-yoy" aria-label="Start date"></select>
+          <div class="ddr-range-wrap">
+            <div class="ddr-range-track"></div>
+            <div class="ddr-range-fill" id="ddr-fill-yoy"></div>
+            <input type="range" id="ddr-start-yoy" aria-label="Start of range" value="0">
+            <input type="range" id="ddr-end-yoy" aria-label="End of range" value="0">
+          </div>
+          <select class="ddr-date-label" id="ddr-date-end-yoy" aria-label="End date"></select>
+        </div>
+        <label class="ddr-marker-toggle">
+          <input type="checkbox" id="ddr-markers-yoy" checked> Major event markers
+        </label>
+      </div>
+      <div class="ddr-head">
+        <h2 class="ddr-title" id="ddr-title-yoy">Active Users &mdash; Rolling 7-day Average by Year</h2>
+      </div>
+      <p class="ddr-desc">Distinct accounts that replied to a Trump post, compared year over year.</p>
+      <div class="ddr-canvas-wrap"><canvas id="ddr-canvas-yoy"></canvas></div>
+      <button type="button" class="ddr-table-toggle" id="ddr-table-toggle-yoy">View as table</button>
+      <div class="ddr-table-wrap" id="ddr-table-wrap-yoy" hidden>
+        <table class="ddr-table">
+          <thead><tr><th>Date</th><th>2025</th><th>2026</th></tr></thead>
+          <tbody id="ddr-tbody-yoy"></tbody>
+        </table>
+      </div>
+    </section>
+    <section class="ddr-card">
+      <div class="ddr-controls">
+        <div class="ddr-grain" id="ddr-toggle-split" role="radiogroup" aria-label="Chart granularity">
+          <button type="button" role="radio" aria-checked="true" data-grain="day">Daily</button><button type="button" role="radio" aria-checked="false" data-grain="week">Weekly</button>
+        </div>
+        <div class="ddr-slider-row">
+          <input type="date" class="ddr-date-label" id="ddr-date-start-split" aria-label="Start date">
+          <div class="ddr-range-wrap">
+            <div class="ddr-range-track"></div>
+            <div class="ddr-range-fill" id="ddr-fill-split"></div>
+            <input type="range" id="ddr-start-split" aria-label="Start of range" value="0">
+            <input type="range" id="ddr-end-split" aria-label="End of range" value="0">
+          </div>
+          <input type="date" class="ddr-date-label" id="ddr-date-end-split" aria-label="End date">
+        </div>
+        <label class="ddr-marker-toggle">
+          <input type="checkbox" id="ddr-markers-split" checked> Major event markers
+        </label>
+      </div>
+      <div class="ddr-head">
+        <h2 class="ddr-title" id="ddr-title-split">Active Users &mdash; Top-level vs Nested</h2>
+      </div>
+      <p class="ddr-desc">Distinct accounts that replied to a Trump post, split by reply depth: accounts that gave a direct (top-level) reply to the post vs. accounts that replied to another reply (nested).</p>
+      <div class="ddr-canvas-wrap"><canvas id="ddr-canvas-split"></canvas></div>
+      <button type="button" class="ddr-table-toggle" id="ddr-table-toggle-split">View as table</button>
+      <div class="ddr-table-wrap" id="ddr-table-wrap-split" hidden>
+        <table class="ddr-table">
+          <thead><tr><th>Date</th><th>Top-level</th><th>Nested</th></tr></thead>
+          <tbody id="ddr-tbody-split"></tbody>
+        </table>
+      </div>
+    </section>
+    <script>
+(function () {
+  var DATA = {"daily":[{"d":"2022-02-14","tl":0,"n":0,"t":0},{"d":"2022-04-28","tl":0,"n":0,"t":0},{"d":"2022-04-29","tl":0,"n":0,"t":0},{"d":"2022-04-30","tl":0,"n":0,"t":0},{"d":"2022-05-01","tl":0,"n":0,"t":0},{"d":"2022-05-03","tl":0,"n":0,"t":0},{"d":"2022-05-04","tl":0,"n":0,"t":0},{"d":"2022-05-05","tl":0,"n":0,"t":0},{"d":"2022-05-06","tl":0,"n":0,"t":0},{"d":"2022-05-07","tl":0,"n":0,"t":0},{"d":"2022-05-08","tl":0,"n":0,"t":0},{"d":"2022-05-09","tl":0,"n":0,"t":0},{"d":"2022-05-10","tl":0,"n":0,"t":0},{"d":"2022-05-11","tl":0,"n":0,"t":0},{"d":"2022-05-12","tl":0,"n":0,"t":0},{"d":"2022-05-13","tl":0,"n":0,"t":0},{"d":"2022-05-14","tl":0,"n":0,"t":0},{"d":"2022-05-15","tl":0,"n":0,"t":0},{"d":"2022-05-16","tl":0,"n":0,"t":0},{"d":"2022-05-17","tl":0,"n":0,"t":0},{"d":"2022-05-18","tl":0,"n":0,"t":0},{"d":"2022-05-19","tl":0,"n":0,"t":0},{"d":"2022-05-20","tl":0,"n":0,"t":0},{"d":"2022-05-21","tl":0,"n":0,"t":0},{"d":"2022-05-22","tl":0,"n":0,"t":0},{"d":"2022-05-23","tl":0,"n":0,"t":0},{"d":"2022-05-24","tl":0,"n":0,"t":0},{"d":"2022-05-25","tl":0,"n":0,"t":0},{"d":"2022-05-26","tl":0,"n":0,"t":0},{"d":"2022-05-27","tl":0,"n":0,"t":0},{"d":"2022-05-28","tl":0,"n":0,"t":0},{"d":"2022-05-29","tl":0,"n":0,"t":0},{"d":"2022-05-30","tl":0,"n":0,"t":0},{"d":"2022-05-31","tl":0,"n":0,"t":0},{"d":"2022-06-01","tl":0,"n":0,"t":0},{"d":"2022-06-02","tl":0,"n":0,"t":0},{"d":"2022-06-04","tl":0,"n":0,"t":0},{"d":"2022-06-05","tl":0,"n":0,"t":0},{"d":"2022-06-06","tl":0,"n":0,"t":0},{"d":"2022-06-07","tl":0,"n":0,"t":0},{"d":"2022-06-08","tl":0,"n":0,"t":0},{"d":"2022-06-09","tl":0,"n":0,"t":0},{"d":"2022-06-10","tl":0,"n":0,"t":0},{"d":"2022-06-11","tl":0,"n":0,"t":0},{"d":"2022-06-12","tl":0,"n":0,"t":0},{"d":"2022-06-13","tl":0,"n":0,"t":0},{"d":"2022-06-14","tl":0,"n":0,"t":0},{"d":"2022-06-15","tl":0,"n":0,"t":0},{"d":"2022-06-16","tl":0,"n":0,"t":0},{"d":"2022-06-17","tl":0,"n":0,"t":0},{"d":"2022-06-18","tl":0,"n":0,"t":0},{"d":"2022-06-19","tl":0,"n":0,"t":0},{"d":"2022-06-20","tl":0,"n":0,"t":0},{"d":"2022-06-21","tl":0,"n":0,"t":0},{"d":"2022-06-22","tl":0,"n":0,"t":0},{"d":"2022-06-23","tl":0,"n":0,"t":0},{"d":"2022-06-24","tl":0,"n":0,"t":0},{"d":"2022-06-25","tl":0,"n":0,"t":0},{"d":"2022-06-26","tl":0,"n":0,"t":0},{"d":"2022-06-27","tl":0,"n":0,"t":0},{"d":"2022-06-28","tl":0,"n":0,"t":0},{"d":"2022-06-29","tl":0,"n":0,"t":0},{"d":"2022-06-30","tl":0,"n":0,"t":0},{"d":"2022-07-01","tl":0,"n":0,"t":0},{"d":"2022-07-02","tl":0,"n":0,"t":0},{"d":"2022-07-03","tl":0,"n":0,"t":0},{"d":"2022-07-04","tl":0,"n":0,"t":0},{"d":"2022-07-05","tl":0,"n":0,"t":0},{"d":"2022-07-06","tl":0,"n":0,"t":0},{"d":"2022-07-07","tl":0,"n":0,"t":0},{"d":"2022-07-08","tl":0,"n":0,"t":0},{"d":"2022-07-09","tl":0,"n":0,"t":0},{"d":"2022-07-10","tl":0,"n":0,"t":0},{"d":"2022-07-11","tl":0,"n":0,"t":0},{"d":"2022-07-12","tl":0,"n":0,"t":0},{"d":"2022-07-13","tl":0,"n":0,"t":0},{"d":"2022-07-14","tl":0,"n":0,"t":0},{"d":"2022-07-15","tl":0,"n":0,"t":0},{"d":"2022-07-17","tl":0,"n":0,"t":0},{"d":"2022-07-18","tl":0,"n":0,"t":0},{"d":"2022-07-19","tl":0,"n":0,"t":0},{"d":"2022-07-20","tl":0,"n":0,"t":0},{"d":"2022-07-21","tl":0,"n":0,"t":0},{"d":"2022-07-22","tl":0,"n":0,"t":0},{"d":"2022-07-23","tl":0,"n":0,"t":0},{"d":"2022-07-24","tl":0,"n":0,"t":0},{"d":"2022-07-25","tl":0,"n":0,"t":0},{"d":"2022-07-26","tl":0,"n":0,"t":0},{"d":"2022-07-27","tl":0,"n":0,"t":0},{"d":"2022-07-29","tl":0,"n":0,"t":0},{"d":"2022-07-31","tl":0,"n":0,"t":0},{"d":"2022-08-01","tl":0,"n":0,"t":0},{"d":"2022-08-02","tl":0,"n":0,"t":0},{"d":"2022-08-03","tl":0,"n":0,"t":0},{"d":"2022-08-04","tl":0,"n":0,"t":0},{"d":"2022-08-05","tl":0,"n":0,"t":0},{"d":"2022-08-06","tl":0,"n":0,"t":0},{"d":"2022-08-07","tl":0,"n":0,"t":0},{"d":"2022-08-08","tl":0,"n":0,"t":0},{"d":"2022-08-09","tl":0,"n":0,"t":0},{"d":"2022-08-10","tl":0,"n":0,"t":0},{"d":"2022-08-11","tl":0,"n":0,"t":0},{"d":"2022-08-12","tl":0,"n":0,"t":0},{"d":"2022-08-13","tl":0,"n":0,"t":0},{"d":"2022-08-14","tl":0,"n":0,"t":0},{"d":"2022-08-15","tl":0,"n":0,"t":0},{"d":"2022-08-16","tl":0,"n":0,"t":0},{"d":"2022-08-17","tl":0,"n":0,"t":0},{"d":"2022-08-18","tl":0,"n":0,"t":0},{"d":"2022-08-19","tl":0,"n":0,"t":0},{"d":"2022-08-20","tl":0,"n":0,"t":0},{"d":"2022-08-21","tl":0,"n":0,"t":0},{"d":"2022-08-22","tl":0,"n":0,"t":0},{"d":"2022-08-23","tl":0,"n":0,"t":0},{"d":"2022-08-24","tl":0,"n":0,"t":0},{"d":"2022-08-25","tl":0,"n":0,"t":0},{"d":"2022-08-26","tl":0,"n":0,"t":0},{"d":"2022-08-27","tl":0,"n":0,"t":0},{"d":"2022-08-28","tl":0,"n":0,"t":0},{"d":"2022-08-29","tl":0,"n":0,"t":0},{"d":"2022-08-30","tl":0,"n":0,"t":0},{"d":"2022-08-31","tl":0,"n":0,"t":0},{"d":"2022-09-01","tl":0,"n":0,"t":0},{"d":"2022-09-02","tl":0,"n":0,"t":0},{"d":"2022-09-03","tl":0,"n":0,"t":0},{"d":"2022-09-04","tl":0,"n":0,"t":0},{"d":"2022-09-05","tl":0,"n":0,"t":0},{"d":"2022-09-06","tl":0,"n":0,"t":0},{"d":"2022-09-07","tl":0,"n":0,"t":0},{"d":"2022-09-08","tl":0,"n":0,"t":0},{"d":"2022-09-09","tl":0,"n":0,"t":0},{"d":"2022-09-10","tl":0,"n":0,"t":0},{"d":"2022-09-11","tl":0,"n":0,"t":0},{"d":"2022-09-12","tl":0,"n":0,"t":0},{"d":"2022-09-13","tl":0,"n":0,"t":0},{"d":"2022-09-14","tl":0,"n":0,"t":0},{"d":"2022-09-15","tl":0,"n":0,"t":0},{"d":"2022-09-16","tl":0,"n":0,"t":0},{"d":"2022-09-17","tl":0,"n":0,"t":0},{"d":"2022-09-18","tl":0,"n":0,"t":0},{"d":"2022-09-19","tl":0,"n":0,"t":0},{"d":"2022-09-20","tl":0,"n":0,"t":0},{"d":"2022-09-21","tl":0,"n":0,"t":0},{"d":"2022-09-22","tl":0,"n":0,"t":0},{"d":"2022-09-23","tl":0,"n":0,"t":0},{"d":"2022-09-24","tl":0,"n":0,"t":0},{"d":"2022-09-25","tl":0,"n":0,"t":0},{"d":"2022-09-26","tl":0,"n":0,"t":0},{"d":"2022-09-27","tl":0,"n":0,"t":0},{"d":"2022-09-28","tl":0,"n":0,"t":0},{"d":"2022-09-29","tl":0,"n":0,"t":0},{"d":"2022-09-30","tl":0,"n":0,"t":0},{"d":"2022-10-01","tl":0,"n":0,"t":0},{"d":"2022-10-02","tl":0,"n":0,"t":0},{"d":"2022-10-03","tl":0,"n":0,"t":0},{"d":"2022-10-04","tl":0,"n":0,"t":0},{"d":"2022-10-05","tl":0,"n":0,"t":0},{"d":"2022-10-06","tl":0,"n":0,"t":0},{"d":"2022-10-07","tl":0,"n":0,"t":0},{"d":"2022-10-08","tl":0,"n":0,"t":0},{"d":"2022-10-09","tl":0,"n":0,"t":0},{"d":"2022-10-10","tl":0,"n":0,"t":0},{"d":"2022-10-11","tl":0,"n":0,"t":0},{"d":"2022-10-12","tl":0,"n":0,"t":0},{"d":"2022-10-13","tl":0,"n":0,"t":0},{"d":"2022-10-14","tl":0,"n":0,"t":0},{"d":"2022-10-15","tl":0,"n":0,"t":0},{"d":"2022-10-16","tl":0,"n":0,"t":0},{"d":"2022-10-17","tl":0,"n":0,"t":0},{"d":"2022-10-18","tl":0,"n":0,"t":0},{"d":"2022-10-19","tl":0,"n":0,"t":0},{"d":"2022-10-20","tl":0,"n":0,"t":0},{"d":"2022-10-21","tl":0,"n":0,"t":0},{"d":"2022-10-22","tl":0,"n":0,"t":0},{"d":"2022-10-23","tl":0,"n":0,"t":0},{"d":"2022-10-24","tl":0,"n":0,"t":0},{"d":"2022-10-25","tl":0,"n":0,"t":0},{"d":"2022-10-26","tl":0,"n":0,"t":0},{"d":"2022-10-27","tl":0,"n":0,"t":0},{"d":"2022-10-28","tl":0,"n":0,"t":0},{"d":"2022-10-29","tl":0,"n":0,"t":0},{"d":"2022-10-30","tl":0,"n":0,"t":0},{"d":"2022-10-31","tl":0,"n":0,"t":0},{"d":"2022-11-01","tl":0,"n":0,"t":0},{"d":"2022-11-02","tl":0,"n":0,"t":0},{"d":"2022-11-03","tl":0,"n":0,"t":0},{"d":"2022-11-04","tl":0,"n":0,"t":0},{"d":"2022-11-05","tl":0,"n":0,"t":0},{"d":"2022-11-06","tl":0,"n":0,"t":0},{"d":"2022-11-07","tl":0,"n":0,"t":0},{"d":"2022-11-08","tl":0,"n":0,"t":0},{"d":"2022-11-09","tl":0,"n":0,"t":0},{"d":"2022-11-10","tl":0,"n":0,"t":0},{"d":"2022-11-11","tl":0,"n":0,"t":0},{"d":"2022-11-12","tl":0,"n":0,"t":0},{"d":"2022-11-13","tl":0,"n":0,"t":0},{"d":"2022-11-14","tl":0,"n":0,"t":0},{"d":"2022-11-15","tl":0,"n":0,"t":0},{"d":"2022-11-16","tl":0,"n":0,"t":0},{"d":"2022-11-17","tl":0,"n":0,"t":0},{"d":"2022-11-18","tl":0,"n":0,"t":0},{"d":"2022-11-19","tl":0,"n":0,"t":0},{"d":"2022-11-20","tl":0,"n":0,"t":0},{"d":"2022-11-21","tl":0,"n":0,"t":0},{"d":"2022-11-22","tl":0,"n":0,"t":0},{"d":"2022-11-23","tl":0,"n":0,"t":0},{"d":"2022-11-24","tl":0,"n":0,"t":0},{"d":"2022-11-25","tl":0,"n":0,"t":0},{"d":"2022-11-26","tl":0,"n":0,"t":0},{"d":"2022-11-27","tl":0,"n":0,"t":0},{"d":"2022-11-28","tl":0,"n":0,"t":0},{"d":"2022-11-29","tl":0,"n":0,"t":0},{"d":"2022-11-30","tl":0,"n":0,"t":0},{"d":"2022-12-01","tl":0,"n":0,"t":0},{"d":"2022-12-02","tl":0,"n":0,"t":0},{"d":"2022-12-03","tl":0,"n":0,"t":0},{"d":"2022-12-04","tl":0,"n":0,"t":0},{"d":"2022-12-05","tl":0,"n":0,"t":0},{"d":"2022-12-06","tl":0,"n":0,"t":0},{"d":"2022-12-07","tl":0,"n":0,"t":0},{"d":"2022-12-08","tl":0,"n":0,"t":0},{"d":"2022-12-09","tl":0,"n":0,"t":0},{"d":"2022-12-10","tl":0,"n":0,"t":0},{"d":"2022-12-11","tl":0,"n":0,"t":0},{"d":"2022-12-12","tl":0,"n":0,"t":0},{"d":"2022-12-13","tl":0,"n":0,"t":0},{"d":"2022-12-14","tl":0,"n":0,"t":0},{"d":"2022-12-15","tl":0,"n":0,"t":0},{"d":"2022-12-16","tl":0,"n":0,"t":0},{"d":"2022-12-17","tl":0,"n":0,"t":0},{"d":"2022-12-18","tl":0,"n":0,"t":0},{"d":"2022-12-19","tl":0,"n":0,"t":0},{"d":"2022-12-20","tl":0,"n":0,"t":0},{"d":"2022-12-21","tl":0,"n":0,"t":0},{"d":"2022-12-22","tl":0,"n":0,"t":0},{"d":"2022-12-23","tl":0,"n":0,"t":0},{"d":"2022-12-24","tl":0,"n":0,"t":0},{"d":"2022-12-25","tl":0,"n":0,"t":0},{"d":"2022-12-26","tl":0,"n":0,"t":0},{"d":"2022-12-27","tl":0,"n":0,"t":0},{"d":"2022-12-28","tl":0,"n":0,"t":0},{"d":"2022-12-29","tl":0,"n":0,"t":0},{"d":"2022-12-30","tl":0,"n":0,"t":0},{"d":"2022-12-31","tl":0,"n":0,"t":0},{"d":"2023-01-01","tl":0,"n":0,"t":0},{"d":"2023-01-02","tl":0,"n":0,"t":0},{"d":"2023-01-03","tl":0,"n":0,"t":0},{"d":"2023-01-04","tl":0,"n":0,"t":0},{"d":"2023-01-05","tl":0,"n":0,"t":0},{"d":"2023-01-06","tl":0,"n":0,"t":0},{"d":"2023-01-07","tl":0,"n":0,"t":0},{"d":"2023-01-08","tl":0,"n":0,"t":0},{"d":"2023-01-09","tl":0,"n":0,"t":0},{"d":"2023-01-10","tl":0,"n":0,"t":0},{"d":"2023-01-11","tl":0,"n":0,"t":0},{"d":"2023-01-12","tl":0,"n":0,"t":0},{"d":"2023-01-13","tl":0,"n":0,"t":0},{"d":"2023-01-14","tl":0,"n":0,"t":0},{"d":"2023-01-15","tl":0,"n":0,"t":0},{"d":"2023-01-16","tl":0,"n":0,"t":0},{"d":"2023-01-17","tl":0,"n":0,"t":0},{"d":"2023-01-18","tl":0,"n":0,"t":0},{"d":"2023-01-19","tl":0,"n":0,"t":0},{"d":"2023-01-20","tl":0,"n":0,"t":0},{"d":"2023-01-21","tl":0,"n":0,"t":0},{"d":"2023-01-22","tl":0,"n":0,"t":0},{"d":"2023-01-23","tl":0,"n":0,"t":0},{"d":"2023-01-24","tl":0,"n":0,"t":0},{"d":"2023-01-25","tl":0,"n":0,"t":0},{"d":"2023-01-26","tl":0,"n":0,"t":0},{"d":"2023-01-27","tl":0,"n":0,"t":0},{"d":"2023-01-28","tl":0,"n":0,"t":0},{"d":"2023-01-29","tl":0,"n":0,"t":0},{"d":"2023-01-30","tl":0,"n":0,"t":0},{"d":"2023-01-31","tl":0,"n":0,"t":0},{"d":"2023-02-01","tl":0,"n":0,"t":0},{"d":"2023-02-02","tl":0,"n":0,"t":0},{"d":"2023-02-03","tl":0,"n":0,"t":0},{"d":"2023-02-04","tl":0,"n":0,"t":0},{"d":"2023-02-05","tl":0,"n":0,"t":0},{"d":"2023-02-06","tl":0,"n":0,"t":0},{"d":"2023-02-07","tl":0,"n":0,"t":0},{"d":"2023-02-08","tl":0,"n":0,"t":0},{"d":"2023-02-09","tl":0,"n":0,"t":0},{"d":"2023-02-10","tl":0,"n":0,"t":0},{"d":"2023-02-11","tl":0,"n":0,"t":0},{"d":"2023-02-12","tl":0,"n":0,"t":0},{"d":"2023-02-13","tl":0,"n":0,"t":0},{"d":"2023-02-14","tl":0,"n":0,"t":0},{"d":"2023-02-15","tl":0,"n":0,"t":0},{"d":"2023-02-16","tl":0,"n":0,"t":0},{"d":"2023-02-17","tl":0,"n":0,"t":0},{"d":"2023-02-18","tl":0,"n":0,"t":0},{"d":"2023-02-19","tl":0,"n":0,"t":0},{"d":"2023-02-20","tl":0,"n":0,"t":0},{"d":"2023-02-21","tl":0,"n":0,"t":0},{"d":"2023-02-22","tl":0,"n":0,"t":0},{"d":"2023-02-23","tl":0,"n":0,"t":0},{"d":"2023-02-24","tl":0,"n":0,"t":0},{"d":"2023-02-25","tl":0,"n":0,"t":0},{"d":"2023-02-26","tl":0,"n":0,"t":0},{"d":"2023-02-27","tl":0,"n":0,"t":0},{"d":"2023-02-28","tl":0,"n":0,"t":0},{"d":"2023-03-01","tl":0,"n":0,"t":0},{"d":"2023-03-02","tl":0,"n":0,"t":0},{"d":"2023-03-03","tl":0,"n":0,"t":0},{"d":"2023-03-04","tl":0,"n":0,"t":0},{"d":"2023-03-05","tl":0,"n":0,"t":0},{"d":"2023-03-06","tl":0,"n":0,"t":0},{"d":"2023-03-07","tl":0,"n":0,"t":0},{"d":"2023-03-08","tl":0,"n":0,"t":0},{"d":"2023-03-09","tl":0,"n":0,"t":0},{"d":"2023-03-10","tl":0,"n":0,"t":0},{"d":"2023-03-11","tl":0,"n":0,"t":0},{"d":"2023-03-12","tl":0,"n":0,"t":0},{"d":"2023-03-13","tl":0,"n":0,"t":0},{"d":"2023-03-14","tl":0,"n":0,"t":0},{"d":"2023-03-15","tl":0,"n":0,"t":0},{"d":"2023-03-16","tl":0,"n":0,"t":0},{"d":"2023-03-17","tl":0,"n":0,"t":0},{"d":"2023-03-18","tl":0,"n":0,"t":0},{"d":"2023-03-19","tl":0,"n":0,"t":0},{"d":"2023-03-20","tl":0,"n":0,"t":0},{"d":"2023-03-21","tl":0,"n":0,"t":0},{"d":"2023-03-22","tl":0,"n":0,"t":0},{"d":"2023-03-23","tl":0,"n":0,"t":0},{"d":"2023-03-24","tl":0,"n":0,"t":0},{"d":"2023-03-25","tl":0,"n":0,"t":0},{"d":"2023-03-26","tl":0,"n":0,"t":0},{"d":"2023-03-27","tl":0,"n":0,"t":0},{"d":"2023-03-28","tl":0,"n":0,"t":0},{"d":"2023-03-29","tl":0,"n":0,"t":0},{"d":"2023-03-30","tl":0,"n":0,"t":0},{"d":"2023-03-31","tl":0,"n":0,"t":0},{"d":"2023-04-01","tl":0,"n":0,"t":0},{"d":"2023-04-02","tl":0,"n":0,"t":0},{"d":"2023-04-03","tl":0,"n":0,"t":0},{"d":"2023-04-04","tl":0,"n":0,"t":0},{"d":"2023-04-05","tl":0,"n":0,"t":0},{"d":"2023-04-06","tl":0,"n":0,"t":0},{"d":"2023-04-07","tl":0,"n":0,"t":0},{"d":"2023-04-08","tl":0,"n":0,"t":0},{"d":"2023-04-09","tl":0,"n":0,"t":0},{"d":"2023-04-10","tl":0,"n":0,"t":0},{"d":"2023-04-11","tl":0,"n":0,"t":0},{"d":"2023-04-12","tl":0,"n":0,"t":0},{"d":"2023-04-13","tl":0,"n":0,"t":0},{"d":"2023-04-14","tl":0,"n":0,"t":0},{"d":"2023-04-15","tl":0,"n":0,"t":0},{"d":"2023-04-16","tl":0,"n":0,"t":0},{"d":"2023-04-17","tl":0,"n":0,"t":0},{"d":"2023-04-18","tl":0,"n":0,"t":0},{"d":"2023-04-19","tl":0,"n":0,"t":0},{"d":"2023-04-20","tl":0,"n":0,"t":0},{"d":"2023-04-21","tl":0,"n":0,"t":0},{"d":"2023-04-22","tl":0,"n":0,"t":0},{"d":"2023-04-23","tl":0,"n":0,"t":0},{"d":"2023-04-24","tl":0,"n":0,"t":0},{"d":"2023-04-25","tl":0,"n":0,"t":0},{"d":"2023-04-26","tl":0,"n":0,"t":0},{"d":"2023-04-27","tl":0,"n":0,"t":0},{"d":"2023-04-28","tl":0,"n":0,"t":0},{"d":"2023-04-29","tl":0,"n":0,"t":0},{"d":"2023-04-30","tl":0,"n":0,"t":0},{"d":"2023-05-01","tl":0,"n":0,"t":0},{"d":"2023-05-02","tl":0,"n":0,"t":0},{"d":"2023-05-03","tl":0,"n":0,"t":0},{"d":"2023-05-04","tl":0,"n":0,"t":0},{"d":"2023-05-05","tl":0,"n":0,"t":0},{"d":"2023-05-06","tl":0,"n":0,"t":0},{"d":"2023-05-07","tl":0,"n":0,"t":0},{"d":"2023-05-08","tl":0,"n":0,"t":0},{"d":"2023-05-09","tl":0,"n":0,"t":0},{"d":"2023-05-10","tl":0,"n":0,"t":0},{"d":"2023-05-11","tl":0,"n":0,"t":0},{"d":"2023-05-12","tl":0,"n":0,"t":0},{"d":"2023-05-13","tl":0,"n":0,"t":0},{"d":"2023-05-14","tl":0,"n":0,"t":0},{"d":"2023-05-15","tl":0,"n":0,"t":0},{"d":"2023-05-16","tl":0,"n":0,"t":0},{"d":"2023-05-17","tl":0,"n":0,"t":0},{"d":"2023-05-18","tl":0,"n":0,"t":0},{"d":"2023-05-19","tl":0,"n":0,"t":0},{"d":"2023-05-20","tl":0,"n":0,"t":0},{"d":"2023-05-21","tl":0,"n":0,"t":0},{"d":"2023-05-22","tl":0,"n":0,"t":0},{"d":"2023-05-23","tl":0,"n":0,"t":0},{"d":"2023-05-24","tl":0,"n":0,"t":0},{"d":"2023-05-25","tl":0,"n":0,"t":0},{"d":"2023-05-26","tl":0,"n":0,"t":0},{"d":"2023-05-27","tl":0,"n":0,"t":0},{"d":"2023-05-28","tl":0,"n":0,"t":0},{"d":"2023-05-29","tl":0,"n":0,"t":0},{"d":"2023-05-30","tl":0,"n":0,"t":0},{"d":"2023-05-31","tl":0,"n":0,"t":0},{"d":"2023-06-01","tl":0,"n":0,"t":0},{"d":"2023-06-02","tl":0,"n":0,"t":0},{"d":"2023-06-03","tl":0,"n":0,"t":0},{"d":"2023-06-04","tl":0,"n":0,"t":0},{"d":"2023-06-05","tl":0,"n":0,"t":0},{"d":"2023-06-06","tl":0,"n":0,"t":0},{"d":"2023-06-07","tl":0,"n":0,"t":0},{"d":"2023-06-08","tl":0,"n":0,"t":0},{"d":"2023-06-09","tl":0,"n":0,"t":0},{"d":"2023-06-10","tl":0,"n":0,"t":0},{"d":"2023-06-11","tl":0,"n":0,"t":0},{"d":"2023-06-12","tl":0,"n":0,"t":0},{"d":"2023-06-13","tl":0,"n":0,"t":0},{"d":"2023-06-14","tl":0,"n":0,"t":0},{"d":"2023-06-15","tl":0,"n":0,"t":0},{"d":"2023-06-16","tl":0,"n":0,"t":0},{"d":"2023-06-17","tl":0,"n":0,"t":0},{"d":"2023-06-18","tl":0,"n":0,"t":0},{"d":"2023-06-19","tl":0,"n":0,"t":0},{"d":"2023-06-20","tl":0,"n":0,"t":0},{"d":"2023-06-21","tl":0,"n":0,"t":0},{"d":"2023-06-22","tl":0,"n":0,"t":0},{"d":"2023-06-23","tl":0,"n":0,"t":0},{"d":"2023-06-24","tl":0,"n":0,"t":0},{"d":"2023-06-25","tl":0,"n":0,"t":0},{"d":"2023-06-26","tl":0,"n":0,"t":0},{"d":"2023-06-27","tl":0,"n":0,"t":0},{"d":"2023-06-28","tl":0,"n":0,"t":0},{"d":"2023-06-29","tl":0,"n":0,"t":0},{"d":"2023-06-30","tl":0,"n":0,"t":0},{"d":"2023-07-01","tl":0,"n":0,"t":0},{"d":"2023-07-02","tl":0,"n":0,"t":0},{"d":"2023-07-03","tl":0,"n":0,"t":0},{"d":"2023-07-04","tl":0,"n":0,"t":0},{"d":"2023-07-05","tl":0,"n":0,"t":0},{"d":"2023-07-06","tl":0,"n":0,"t":0},{"d":"2023-07-07","tl":0,"n":0,"t":0},{"d":"2023-07-08","tl":0,"n":0,"t":0},{"d":"2023-07-09","tl":0,"n":0,"t":0},{"d":"2023-07-10","tl":0,"n":0,"t":0},{"d":"2023-07-11","tl":0,"n":0,"t":0},{"d":"2023-07-12","tl":0,"n":0,"t":0},{"d":"2023-07-13","tl":0,"n":0,"t":0},{"d":"2023-07-14","tl":0,"n":0,"t":0},{"d":"2023-07-15","tl":0,"n":0,"t":0},{"d":"2023-07-16","tl":0,"n":0,"t":0},{"d":"2023-07-17","tl":0,"n":0,"t":0},{"d":"2023-07-18","tl":0,"n":0,"t":0},{"d":"2023-07-19","tl":0,"n":0,"t":0},{"d":"2023-07-20","tl":0,"n":0,"t":0},{"d":"2023-07-21","tl":0,"n":0,"t":0},{"d":"2023-07-22","tl":0,"n":0,"t":0},{"d":"2023-07-23","tl":0,"n":0,"t":0},{"d":"2023-07-24","tl":0,"n":0,"t":0},{"d":"2023-07-25","tl":0,"n":0,"t":0},{"d":"2023-07-26","tl":0,"n":0,"t":0},{"d":"2023-07-27","tl":0,"n":0,"t":0},{"d":"2023-07-28","tl":0,"n":0,"t":0},{"d":"2023-07-29","tl":0,"n":0,"t":0},{"d":"2023-07-30","tl":0,"n":0,"t":0},{"d":"2023-07-31","tl":0,"n":0,"t":0},{"d":"2023-08-01","tl":0,"n":0,"t":0},{"d":"2023-08-02","tl":0,"n":0,"t":0},{"d":"2023-08-03","tl":0,"n":0,"t":0},{"d":"2023-08-04","tl":0,"n":0,"t":0},{"d":"2023-08-05","tl":0,"n":0,"t":0},{"d":"2023-08-06","tl":0,"n":0,"t":0},{"d":"2023-08-07","tl":0,"n":0,"t":0},{"d":"2023-08-08","tl":0,"n":0,"t":0},{"d":"2023-08-09","tl":0,"n":0,"t":0},{"d":"2023-08-10","tl":0,"n":0,"t":0},{"d":"2023-08-11","tl":0,"n":0,"t":0},{"d":"2023-08-12","tl":0,"n":0,"t":0},{"d":"2023-08-13","tl":0,"n":0,"t":0},{"d":"2023-08-14","tl":0,"n":0,"t":0},{"d":"2023-08-15","tl":0,"n":0,"t":0},{"d":"2023-08-16","tl":0,"n":0,"t":0},{"d":"2023-08-17","tl":0,"n":0,"t":0},{"d":"2023-08-18","tl":0,"n":0,"t":0},{"d":"2023-08-19","tl":0,"n":0,"t":0},{"d":"2023-08-20","tl":0,"n":0,"t":0},{"d":"2023-08-21","tl":0,"n":0,"t":0},{"d":"2023-08-22","tl":0,"n":0,"t":0},{"d":"2023-08-23","tl":0,"n":0,"t":0},{"d":"2023-08-24","tl":0,"n":0,"t":0},{"d":"2023-08-25","tl":0,"n":0,"t":0},{"d":"2023-08-26","tl":0,"n":0,"t":0},{"d":"2023-08-27","tl":0,"n":0,"t":0},{"d":"2023-08-28","tl":0,"n":0,"t":0},{"d":"2023-08-29","tl":0,"n":0,"t":0},{"d":"2023-08-30","tl":0,"n":0,"t":0},{"d":"2023-08-31","tl":0,"n":0,"t":0},{"d":"2023-09-01","tl":0,"n":0,"t":0},{"d":"2023-09-02","tl":0,"n":0,"t":0},{"d":"2023-09-03","tl":0,"n":0,"t":0},{"d":"2023-09-04","tl":0,"n":0,"t":0},{"d":"2023-09-05","tl":0,"n":0,"t":0},{"d":"2023-09-06","tl":0,"n":0,"t":0},{"d":"2023-09-07","tl":0,"n":0,"t":0},{"d":"2023-09-08","tl":0,"n":0,"t":0},{"d":"2023-09-09","tl":0,"n":0,"t":0},{"d":"2023-09-10","tl":0,"n":0,"t":0},{"d":"2023-09-11","tl":0,"n":0,"t":0},{"d":"2023-09-12","tl":0,"n":0,"t":0},{"d":"2023-09-13","tl":0,"n":0,"t":0},{"d":"2023-09-14","tl":0,"n":0,"t":0},{"d":"2023-09-15","tl":0,"n":0,"t":0},{"d":"2023-09-16","tl":0,"n":0,"t":0},{"d":"2023-09-17","tl":0,"n":0,"t":0},{"d":"2023-09-18","tl":0,"n":0,"t":0},{"d":"2023-09-19","tl":0,"n":0,"t":0},{"d":"2023-09-20","tl":0,"n":0,"t":0},{"d":"2023-09-21","tl":0,"n":0,"t":0},{"d":"2023-09-22","tl":0,"n":0,"t":0},{"d":"2023-09-23","tl":0,"n":0,"t":0},{"d":"2023-09-24","tl":0,"n":0,"t":0},{"d":"2023-09-25","tl":0,"n":0,"t":0},{"d":"2023-09-26","tl":0,"n":0,"t":0},{"d":"2023-09-27","tl":0,"n":0,"t":0},{"d":"2023-09-28","tl":0,"n":0,"t":0},{"d":"2023-09-29","tl":0,"n":0,"t":0},{"d":"2023-09-30","tl":0,"n":0,"t":0},{"d":"2023-10-01","tl":0,"n":0,"t":0},{"d":"2023-10-02","tl":0,"n":0,"t":0},{"d":"2023-10-03","tl":0,"n":0,"t":0},{"d":"2023-10-04","tl":0,"n":0,"t":0},{"d":"2023-10-05","tl":0,"n":0,"t":0},{"d":"2023-10-06","tl":0,"n":0,"t":0},{"d":"2023-10-07","tl":0,"n":0,"t":0},{"d":"2023-10-08","tl":0,"n":0,"t":0},{"d":"2023-10-09","tl":0,"n":0,"t":0},{"d":"2023-10-10","tl":0,"n":0,"t":0},{"d":"2023-10-11","tl":0,"n":0,"t":0},{"d":"2023-10-12","tl":0,"n":0,"t":0},{"d":"2023-10-13","tl":0,"n":0,"t":0},{"d":"2023-10-14","tl":0,"n":0,"t":0},{"d":"2023-10-15","tl":0,"n":0,"t":0},{"d":"2023-10-16","tl":0,"n":0,"t":0},{"d":"2023-10-17","tl":0,"n":0,"t":0},{"d":"2023-10-18","tl":0,"n":0,"t":0},{"d":"2023-10-19","tl":0,"n":0,"t":0},{"d":"2023-10-20","tl":0,"n":0,"t":0},{"d":"2023-10-21","tl":0,"n":0,"t":0},{"d":"2023-10-22","tl":0,"n":0,"t":0},{"d":"2023-10-23","tl":0,"n":0,"t":0},{"d":"2023-10-24","tl":0,"n":0,"t":0},{"d":"2023-10-25","tl":0,"n":0,"t":0},{"d":"2023-10-26","tl":0,"n":0,"t":0},{"d":"2023-10-27","tl":0,"n":0,"t":0},{"d":"2023-10-28","tl":0,"n":0,"t":0},{"d":"2023-10-29","tl":0,"n":0,"t":0},{"d":"2023-10-30","tl":0,"n":0,"t":0},{"d":"2023-10-31","tl":0,"n":0,"t":0},{"d":"2023-11-01","tl":0,"n":0,"t":0},{"d":"2023-11-02","tl":0,"n":0,"t":0},{"d":"2023-11-03","tl":0,"n":0,"t":0},{"d":"2023-11-04","tl":0,"n":0,"t":0},{"d":"2023-11-05","tl":0,"n":0,"t":0},{"d":"2023-11-06","tl":0,"n":0,"t":0},{"d":"2023-11-07","tl":0,"n":0,"t":0},{"d":"2023-11-08","tl":0,"n":0,"t":0},{"d":"2023-11-09","tl":0,"n":0,"t":0},{"d":"2023-11-10","tl":0,"n":0,"t":0},{"d":"2023-11-11","tl":0,"n":0,"t":0},{"d":"2023-11-12","tl":0,"n":0,"t":0},{"d":"2023-11-13","tl":0,"n":0,"t":0},{"d":"2023-11-14","tl":0,"n":0,"t":0},{"d":"2023-11-15","tl":0,"n":0,"t":0},{"d":"2023-11-16","tl":0,"n":0,"t":0},{"d":"2023-11-17","tl":0,"n":0,"t":0},{"d":"2023-11-18","tl":0,"n":0,"t":0},{"d":"2023-11-19","tl":0,"n":0,"t":0},{"d":"2023-11-20","tl":0,"n":0,"t":0},{"d":"2023-11-21","tl":0,"n":0,"t":0},{"d":"2023-11-22","tl":0,"n":0,"t":0},{"d":"2023-11-23","tl":0,"n":0,"t":0},{"d":"2023-11-24","tl":0,"n":0,"t":0},{"d":"2023-11-25","tl":0,"n":0,"t":0},{"d":"2023-11-26","tl":0,"n":0,"t":0},{"d":"2023-11-27","tl":0,"n":0,"t":0},{"d":"2023-11-28","tl":0,"n":0,"t":0},{"d":"2023-11-29","tl":0,"n":0,"t":0},{"d":"2023-11-30","tl":0,"n":0,"t":0},{"d":"2023-12-01","tl":0,"n":0,"t":0},{"d":"2023-12-02","tl":0,"n":0,"t":0},{"d":"2023-12-03","tl":0,"n":0,"t":0},{"d":"2023-12-04","tl":0,"n":0,"t":0},{"d":"2023-12-05","tl":0,"n":0,"t":0},{"d":"2023-12-06","tl":0,"n":0,"t":0},{"d":"2023-12-07","tl":0,"n":0,"t":0},{"d":"2023-12-08","tl":0,"n":0,"t":0},{"d":"2023-12-09","tl":0,"n":0,"t":0},{"d":"2023-12-10","tl":0,"n":0,"t":0},{"d":"2023-12-11","tl":0,"n":0,"t":0},{"d":"2023-12-12","tl":0,"n":0,"t":0},{"d":"2023-12-13","tl":0,"n":0,"t":0},{"d":"2023-12-14","tl":0,"n":0,"t":0},{"d":"2023-12-15","tl":0,"n":0,"t":0},{"d":"2023-12-16","tl":0,"n":0,"t":0},{"d":"2023-12-17","tl":0,"n":0,"t":0},{"d":"2023-12-18","tl":0,"n":0,"t":0},{"d":"2023-12-19","tl":0,"n":0,"t":0},{"d":"2023-12-20","tl":0,"n":0,"t":0},{"d":"2023-12-21","tl":0,"n":0,"t":0},{"d":"2023-12-22","tl":0,"n":0,"t":0},{"d":"2023-12-23","tl":0,"n":0,"t":0},{"d":"2023-12-24","tl":0,"n":0,"t":0},{"d":"2023-12-25","tl":0,"n":0,"t":0},{"d":"2023-12-26","tl":0,"n":0,"t":0},{"d":"2023-12-27","tl":0,"n":0,"t":0},{"d":"2023-12-28","tl":0,"n":0,"t":0},{"d":"2023-12-29","tl":0,"n":0,"t":0},{"d":"2023-12-30","tl":0,"n":0,"t":0},{"d":"2023-12-31","tl":0,"n":0,"t":0},{"d":"2024-01-01","tl":0,"n":0,"t":0},{"d":"2024-01-02","tl":0,"n":0,"t":0},{"d":"2024-01-03","tl":0,"n":0,"t":0},{"d":"2024-01-04","tl":0,"n":0,"t":0},{"d":"2024-01-05","tl":0,"n":0,"t":0},{"d":"2024-01-06","tl":0,"n":0,"t":0},{"d":"2024-01-07","tl":0,"n":0,"t":0},{"d":"2024-01-08","tl":0,"n":0,"t":0},{"d":"2024-01-09","tl":0,"n":0,"t":0},{"d":"2024-01-10","tl":0,"n":0,"t":0},{"d":"2024-01-11","tl":0,"n":0,"t":0},{"d":"2024-01-12","tl":0,"n":0,"t":0},{"d":"2024-01-13","tl":0,"n":0,"t":0},{"d":"2024-01-14","tl":0,"n":0,"t":0},{"d":"2024-01-15","tl":0,"n":0,"t":0},{"d":"2024-01-16","tl":0,"n":0,"t":0},{"d":"2024-01-17","tl":0,"n":0,"t":0},{"d":"2024-01-18","tl":0,"n":0,"t":0},{"d":"2024-01-19","tl":0,"n":0,"t":0},{"d":"2024-01-20","tl":0,"n":0,"t":0},{"d":"2024-01-21","tl":0,"n":0,"t":0},{"d":"2024-01-22","tl":0,"n":0,"t":0},{"d":"2024-01-23","tl":0,"n":0,"t":0},{"d":"2024-01-24","tl":0,"n":0,"t":0},{"d":"2024-01-25","tl":0,"n":0,"t":0},{"d":"2024-01-26","tl":0,"n":0,"t":0},{"d":"2024-01-27","tl":0,"n":0,"t":0},{"d":"2024-01-28","tl":0,"n":0,"t":0},{"d":"2024-01-29","tl":0,"n":0,"t":0},{"d":"2024-01-30","tl":0,"n":0,"t":0},{"d":"2024-01-31","tl":0,"n":0,"t":0},{"d":"2024-02-01","tl":0,"n":0,"t":0},{"d":"2024-02-02","tl":0,"n":0,"t":0},{"d":"2024-02-03","tl":0,"n":0,"t":0},{"d":"2024-02-04","tl":0,"n":0,"t":0},{"d":"2024-02-05","tl":0,"n":0,"t":0},{"d":"2024-02-06","tl":0,"n":0,"t":0},{"d":"2024-02-07","tl":0,"n":0,"t":0},{"d":"2024-02-08","tl":0,"n":0,"t":0},{"d":"2024-02-09","tl":0,"n":0,"t":0},{"d":"2024-02-10","tl":0,"n":0,"t":0},{"d":"2024-02-11","tl":0,"n":0,"t":0},{"d":"2024-02-12","tl":0,"n":0,"t":0},{"d":"2024-02-13","tl":0,"n":0,"t":0},{"d":"2024-02-14","tl":0,"n":0,"t":0},{"d":"2024-02-15","tl":0,"n":0,"t":0},{"d":"2024-02-16","tl":0,"n":0,"t":0},{"d":"2024-02-17","tl":0,"n":0,"t":0},{"d":"2024-02-18","tl":0,"n":0,"t":0},{"d":"2024-02-19","tl":0,"n":0,"t":0},{"d":"2024-02-20","tl":0,"n":0,"t":0},{"d":"2024-02-21","tl":0,"n":0,"t":0},{"d":"2024-02-22","tl":0,"n":0,"t":0},{"d":"2024-02-23","tl":0,"n":0,"t":0},{"d":"2024-02-24","tl":0,"n":0,"t":0},{"d":"2024-02-25","tl":0,"n":0,"t":0},{"d":"2024-02-26","tl":0,"n":0,"t":0},{"d":"2024-02-27","tl":0,"n":0,"t":0},{"d":"2024-02-28","tl":0,"n":0,"t":0},{"d":"2024-02-29","tl":0,"n":0,"t":0},{"d":"2024-03-01","tl":0,"n":0,"t":0},{"d":"2024-03-02","tl":0,"n":0,"t":0},{"d":"2024-03-03","tl":0,"n":0,"t":0},{"d":"2024-03-04","tl":0,"n":0,"t":0},{"d":"2024-03-05","tl":0,"n":0,"t":0},{"d":"2024-03-06","tl":0,"n":0,"t":0},{"d":"2024-03-07","tl":0,"n":0,"t":0},{"d":"2024-03-08","tl":0,"n":0,"t":0},{"d":"2024-03-09","tl":0,"n":0,"t":0},{"d":"2024-03-10","tl":0,"n":0,"t":0},{"d":"2024-03-11","tl":0,"n":0,"t":0},{"d":"2024-03-12","tl":0,"n":0,"t":0},{"d":"2024-03-13","tl":0,"n":0,"t":0},{"d":"2024-03-14","tl":0,"n":0,"t":0},{"d":"2024-03-15","tl":0,"n":0,"t":0},{"d":"2024-03-16","tl":0,"n":0,"t":0},{"d":"2024-03-17","tl":0,"n":0,"t":0},{"d":"2024-03-18","tl":0,"n":0,"t":0},{"d":"2024-03-19","tl":0,"n":0,"t":0},{"d":"2024-03-20","tl":0,"n":0,"t":0},{"d":"2024-03-21","tl":0,"n":0,"t":0},{"d":"2024-03-22","tl":0,"n":0,"t":0},{"d":"2024-03-23","tl":0,"n":0,"t":0},{"d":"2024-03-24","tl":0,"n":0,"t":0},{"d":"2024-03-25","tl":0,"n":0,"t":0},{"d":"2024-03-26","tl":0,"n":0,"t":0},{"d":"2024-03-27","tl":0,"n":0,"t":0},{"d":"2024-03-28","tl":0,"n":0,"t":0},{"d":"2024-03-29","tl":0,"n":0,"t":0},{"d":"2024-03-30","tl":0,"n":0,"t":0},{"d":"2024-03-31","tl":0,"n":0,"t":0},{"d":"2024-04-01","tl":0,"n":0,"t":0},{"d":"2024-04-02","tl":0,"n":0,"t":0},{"d":"2024-04-03","tl":0,"n":0,"t":0},{"d":"2024-04-04","tl":0,"n":0,"t":0},{"d":"2024-04-05","tl":0,"n":0,"t":0},{"d":"2024-04-06","tl":0,"n":0,"t":0},{"d":"2024-04-07","tl":0,"n":0,"t":0},{"d":"2024-04-08","tl":0,"n":0,"t":0},{"d":"2024-04-09","tl":0,"n":0,"t":0},{"d":"2024-04-10","tl":0,"n":0,"t":0},{"d":"2024-04-11","tl":0,"n":0,"t":0},{"d":"2024-04-12","tl":0,"n":0,"t":0},{"d":"2024-04-13","tl":0,"n":0,"t":0},{"d":"2024-04-14","tl":0,"n":0,"t":0},{"d":"2024-04-15","tl":0,"n":0,"t":0},{"d":"2024-04-16","tl":0,"n":0,"t":0},{"d":"2024-04-17","tl":0,"n":0,"t":0},{"d":"2024-04-18","tl":0,"n":0,"t":0},{"d":"2024-04-19","tl":0,"n":0,"t":0},{"d":"2024-04-20","tl":0,"n":0,"t":0},{"d":"2024-04-21","tl":0,"n":0,"t":0},{"d":"2024-04-22","tl":0,"n":0,"t":0},{"d":"2024-04-23","tl":0,"n":0,"t":0},{"d":"2024-04-24","tl":0,"n":0,"t":0},{"d":"2024-04-25","tl":0,"n":0,"t":0},{"d":"2024-04-26","tl":0,"n":0,"t":0},{"d":"2024-04-27","tl":0,"n":0,"t":0},{"d":"2024-04-28","tl":0,"n":0,"t":0},{"d":"2024-04-29","tl":0,"n":0,"t":0},{"d":"2024-04-30","tl":0,"n":0,"t":0},{"d":"2024-05-01","tl":0,"n":0,"t":0},{"d":"2024-05-02","tl":0,"n":0,"t":0},{"d":"2024-05-03","tl":0,"n":0,"t":0},{"d":"2024-05-04","tl":0,"n":0,"t":0},{"d":"2024-05-05","tl":0,"n":0,"t":0},{"d":"2024-05-06","tl":0,"n":0,"t":0},{"d":"2024-05-07","tl":0,"n":0,"t":0},{"d":"2024-05-08","tl":0,"n":0,"t":0},{"d":"2024-05-09","tl":0,"n":0,"t":0},{"d":"2024-05-10","tl":0,"n":0,"t":0},{"d":"2024-05-11","tl":0,"n":0,"t":0},{"d":"2024-05-12","tl":0,"n":0,"t":0},{"d":"2024-05-13","tl":0,"n":0,"t":0},{"d":"2024-05-14","tl":0,"n":0,"t":0},{"d":"2024-05-15","tl":0,"n":0,"t":0},{"d":"2024-05-16","tl":0,"n":0,"t":0},{"d":"2024-05-17","tl":0,"n":0,"t":0},{"d":"2024-05-18","tl":0,"n":0,"t":0},{"d":"2024-05-19","tl":0,"n":0,"t":0},{"d":"2024-05-20","tl":0,"n":0,"t":0},{"d":"2024-05-21","tl":0,"n":0,"t":0},{"d":"2024-05-22","tl":0,"n":0,"t":0},{"d":"2024-05-23","tl":0,"n":0,"t":0},{"d":"2024-05-24","tl":0,"n":0,"t":0},{"d":"2024-05-25","tl":0,"n":0,"t":0},{"d":"2024-05-26","tl":0,"n":0,"t":0},{"d":"2024-05-27","tl":0,"n":0,"t":0},{"d":"2024-05-28","tl":0,"n":0,"t":0},{"d":"2024-05-29","tl":0,"n":0,"t":0},{"d":"2024-05-30","tl":0,"n":0,"t":0},{"d":"2024-05-31","tl":0,"n":0,"t":0},{"d":"2024-06-01","tl":0,"n":0,"t":0},{"d":"2024-06-02","tl":0,"n":0,"t":0},{"d":"2024-06-03","tl":0,"n":0,"t":0},{"d":"2024-06-04","tl":0,"n":0,"t":0},{"d":"2024-06-05","tl":0,"n":0,"t":0},{"d":"2024-06-06","tl":0,"n":0,"t":0},{"d":"2024-06-07","tl":0,"n":0,"t":0},{"d":"2024-06-08","tl":0,"n":0,"t":0},{"d":"2024-06-09","tl":0,"n":0,"t":0},{"d":"2024-06-10","tl":0,"n":0,"t":0},{"d":"2024-06-11","tl":0,"n":0,"t":0},{"d":"2024-06-12","tl":0,"n":0,"t":0},{"d":"2024-06-13","tl":0,"n":0,"t":0},{"d":"2024-06-14","tl":0,"n":0,"t":0},{"d":"2024-06-15","tl":0,"n":0,"t":0},{"d":"2024-06-16","tl":0,"n":0,"t":0},{"d":"2024-06-17","tl":0,"n":0,"t":0},{"d":"2024-06-18","tl":0,"n":0,"t":0},{"d":"2024-06-19","tl":0,"n":0,"t":0},{"d":"2024-06-20","tl":0,"n":0,"t":0},{"d":"2024-06-21","tl":0,"n":0,"t":0},{"d":"2024-06-22","tl":0,"n":0,"t":0},{"d":"2024-06-23","tl":0,"n":0,"t":0},{"d":"2024-06-24","tl":0,"n":0,"t":0},{"d":"2024-06-25","tl":0,"n":0,"t":0},{"d":"2024-06-26","tl":0,"n":0,"t":0},{"d":"2024-06-27","tl":0,"n":0,"t":0},{"d":"2024-06-28","tl":0,"n":0,"t":0},{"d":"2024-06-29","tl":0,"n":0,"t":0},{"d":"2024-06-30","tl":0,"n":0,"t":0},{"d":"2024-07-01","tl":0,"n":0,"t":0},{"d":"2024-07-02","tl":0,"n":0,"t":0},{"d":"2024-07-03","tl":0,"n":0,"t":0},{"d":"2024-07-04","tl":0,"n":0,"t":0},{"d":"2024-07-05","tl":0,"n":0,"t":0},{"d":"2024-07-06","tl":0,"n":0,"t":0},{"d":"2024-07-07","tl":0,"n":0,"t":0},{"d":"2024-07-08","tl":0,"n":0,"t":0},{"d":"2024-07-09","tl":0,"n":0,"t":0},{"d":"2024-07-10","tl":0,"n":0,"t":0},{"d":"2024-07-11","tl":0,"n":0,"t":0},{"d":"2024-07-12","tl":0,"n":0,"t":0},{"d":"2024-07-13","tl":0,"n":0,"t":0},{"d":"2024-07-14","tl":0,"n":0,"t":0},{"d":"2024-07-15","tl":0,"n":0,"t":0},{"d":"2024-07-16","tl":0,"n":0,"t":0},{"d":"2024-07-17","tl":0,"n":0,"t":0},{"d":"2024-07-18","tl":0,"n":0,"t":0},{"d":"2024-07-19","tl":0,"n":0,"t":0},{"d":"2024-07-20","tl":0,"n":0,"t":0},{"d":"2024-07-21","tl":0,"n":0,"t":0},{"d":"2024-07-22","tl":0,"n":0,"t":0},{"d":"2024-07-23","tl":0,"n":0,"t":0},{"d":"2024-07-24","tl":0,"n":0,"t":0},{"d":"2024-07-25","tl":0,"n":0,"t":0},{"d":"2024-07-26","tl":0,"n":0,"t":0},{"d":"2024-07-27","tl":0,"n":0,"t":0},{"d":"2024-07-28","tl":0,"n":0,"t":0},{"d":"2024-07-29","tl":0,"n":0,"t":0},{"d":"2024-07-30","tl":0,"n":0,"t":0},{"d":"2024-07-31","tl":0,"n":0,"t":0},{"d":"2024-08-01","tl":0,"n":0,"t":0},{"d":"2024-08-02","tl":0,"n":0,"t":0},{"d":"2024-08-03","tl":0,"n":0,"t":0},{"d":"2024-08-04","tl":0,"n":0,"t":0},{"d":"2024-08-05","tl":0,"n":0,"t":0},{"d":"2024-08-06","tl":0,"n":0,"t":0},{"d":"2024-08-07","tl":0,"n":0,"t":0},{"d":"2024-08-08","tl":0,"n":0,"t":0},{"d":"2024-08-09","tl":0,"n":0,"t":0},{"d":"2024-08-10","tl":0,"n":0,"t":0},{"d":"2024-08-11","tl":0,"n":0,"t":0},{"d":"2024-08-12","tl":0,"n":0,"t":0},{"d":"2024-08-13","tl":0,"n":0,"t":0},{"d":"2024-08-14","tl":0,"n":0,"t":0},{"d":"2024-08-15","tl":0,"n":0,"t":0},{"d":"2024-08-16","tl":0,"n":0,"t":0},{"d":"2024-08-17","tl":0,"n":0,"t":0},{"d":"2024-08-18","tl":0,"n":0,"t":0},{"d":"2024-08-19","tl":0,"n":0,"t":0},{"d":"2024-08-20","tl":0,"n":0,"t":0},{"d":"2024-08-21","tl":0,"n":0,"t":0},{"d":"2024-08-22","tl":0,"n":0,"t":0},{"d":"2024-08-23","tl":0,"n":0,"t":0},{"d":"2024-08-24","tl":0,"n":0,"t":0},{"d":"2024-08-25","tl":0,"n":0,"t":0},{"d":"2024-08-26","tl":0,"n":0,"t":0},{"d":"2024-08-27","tl":0,"n":0,"t":0},{"d":"2024-08-28","tl":0,"n":0,"t":0},{"d":"2024-08-29","tl":0,"n":0,"t":0},{"d":"2024-08-30","tl":0,"n":0,"t":0},{"d":"2024-08-31","tl":0,"n":0,"t":0},{"d":"2024-09-01","tl":0,"n":0,"t":0},{"d":"2024-09-02","tl":0,"n":0,"t":0},{"d":"2024-09-03","tl":0,"n":0,"t":0},{"d":"2024-09-04","tl":0,"n":0,"t":0},{"d":"2024-09-05","tl":0,"n":0,"t":0},{"d":"2024-09-06","tl":0,"n":0,"t":0},{"d":"2024-09-07","tl":0,"n":0,"t":0},{"d":"2024-09-08","tl":0,"n":0,"t":0},{"d":"2024-09-09","tl":0,"n":0,"t":0},{"d":"2024-09-10","tl":0,"n":0,"t":0},{"d":"2024-09-11","tl":0,"n":0,"t":0},{"d":"2024-09-12","tl":0,"n":0,"t":0},{"d":"2024-09-13","tl":0,"n":0,"t":0},{"d":"2024-09-14","tl":0,"n":0,"t":0},{"d":"2024-09-15","tl":0,"n":0,"t":0},{"d":"2024-09-16","tl":0,"n":0,"t":0},{"d":"2024-09-17","tl":0,"n":0,"t":0},{"d":"2024-09-18","tl":0,"n":0,"t":0},{"d":"2024-09-19","tl":0,"n":0,"t":0},{"d":"2024-09-20","tl":0,"n":0,"t":0},{"d":"2024-09-21","tl":0,"n":0,"t":0},{"d":"2024-09-22","tl":0,"n":0,"t":0},{"d":"2024-09-23","tl":0,"n":0,"t":0},{"d":"2024-09-24","tl":0,"n":0,"t":0},{"d":"2024-09-25","tl":0,"n":0,"t":0},{"d":"2024-09-26","tl":0,"n":0,"t":0},{"d":"2024-09-27","tl":0,"n":0,"t":0},{"d":"2024-09-28","tl":0,"n":0,"t":0},{"d":"2024-09-29","tl":0,"n":0,"t":0},{"d":"2024-09-30","tl":0,"n":0,"t":0},{"d":"2024-10-01","tl":0,"n":0,"t":0},{"d":"2024-10-02","tl":0,"n":0,"t":0},{"d":"2024-10-03","tl":0,"n":0,"t":0},{"d":"2024-10-04","tl":0,"n":0,"t":0},{"d":"2024-10-05","tl":0,"n":0,"t":0},{"d":"2024-10-06","tl":0,"n":0,"t":0},{"d":"2024-10-07","tl":0,"n":0,"t":0},{"d":"2024-10-08","tl":0,"n":0,"t":0},{"d":"2024-10-09","tl":0,"n":0,"t":0},{"d":"2024-10-10","tl":0,"n":0,"t":0},{"d":"2024-10-11","tl":0,"n":0,"t":0},{"d":"2024-10-12","tl":0,"n":0,"t":0},{"d":"2024-10-13","tl":0,"n":0,"t":0},{"d":"2024-10-14","tl":0,"n":0,"t":0},{"d":"2024-10-15","tl":0,"n":0,"t":0},{"d":"2024-10-16","tl":0,"n":0,"t":0},{"d":"2024-10-17","tl":0,"n":0,"t":0},{"d":"2024-10-18","tl":0,"n":0,"t":0},{"d":"2024-10-19","tl":0,"n":0,"t":0},{"d":"2024-10-20","tl":0,"n":0,"t":0},{"d":"2024-10-21","tl":0,"n":0,"t":0},{"d":"2024-10-22","tl":0,"n":0,"t":0},{"d":"2024-10-23","tl":0,"n":0,"t":0},{"d":"2024-10-24","tl":0,"n":0,"t":0},{"d":"2024-10-25","tl":0,"n":0,"t":0},{"d":"2024-10-26","tl":0,"n":0,"t":0},{"d":"2024-10-27","tl":0,"n":0,"t":0},{"d":"2024-10-28","tl":0,"n":0,"t":0},{"d":"2024-10-29","tl":0,"n":0,"t":0},{"d":"2024-10-30","tl":0,"n":0,"t":0},{"d":"2024-10-31","tl":0,"n":0,"t":0},{"d":"2024-11-01","tl":0,"n":0,"t":0},{"d":"2024-11-02","tl":0,"n":0,"t":0},{"d":"2024-11-03","tl":0,"n":0,"t":0},{"d":"2024-11-04","tl":0,"n":0,"t":0},{"d":"2024-11-05","tl":0,"n":0,"t":0},{"d":"2024-11-07","tl":0,"n":0,"t":0},{"d":"2024-11-08","tl":0,"n":0,"t":0},{"d":"2024-11-09","tl":0,"n":0,"t":0},{"d":"2024-11-10","tl":0,"n":0,"t":0},{"d":"2024-11-11","tl":0,"n":0,"t":0},{"d":"2024-11-12","tl":0,"n":0,"t":0},{"d":"2024-11-13","tl":0,"n":0,"t":0},{"d":"2024-11-14","tl":0,"n":0,"t":0},{"d":"2024-11-15","tl":0,"n":0,"t":0},{"d":"2024-11-16","tl":0,"n":0,"t":0},{"d":"2024-11-17","tl":0,"n":0,"t":0},{"d":"2024-11-18","tl":0,"n":0,"t":0},{"d":"2024-11-19","tl":0,"n":0,"t":0},{"d":"2024-11-20","tl":0,"n":0,"t":0},{"d":"2024-11-21","tl":0,"n":0,"t":0},{"d":"2024-11-22","tl":0,"n":0,"t":0},{"d":"2024-11-23","tl":0,"n":0,"t":0},{"d":"2024-11-24","tl":0,"n":0,"t":0},{"d":"2024-11-25","tl":0,"n":0,"t":0},{"d":"2024-11-26","tl":0,"n":0,"t":0},{"d":"2024-11-27","tl":0,"n":0,"t":0},{"d":"2024-11-28","tl":0,"n":0,"t":0},{"d":"2024-11-29","tl":0,"n":0,"t":0},{"d":"2024-11-30","tl":0,"n":0,"t":0},{"d":"2024-12-01","tl":0,"n":0,"t":0},{"d":"2024-12-02","tl":0,"n":0,"t":0},{"d":"2024-12-03","tl":0,"n":0,"t":0},{"d":"2024-12-04","tl":0,"n":0,"t":0},{"d":"2024-12-05","tl":0,"n":0,"t":0},{"d":"2024-12-06","tl":0,"n":0,"t":0},{"d":"2024-12-07","tl":0,"n":0,"t":0},{"d":"2024-12-08","tl":0,"n":0,"t":0},{"d":"2024-12-09","tl":0,"n":0,"t":0},{"d":"2024-12-10","tl":0,"n":0,"t":0},{"d":"2024-12-11","tl":0,"n":0,"t":0},{"d":"2024-12-12","tl":0,"n":0,"t":0},{"d":"2024-12-13","tl":0,"n":0,"t":0},{"d":"2024-12-14","tl":0,"n":0,"t":0},{"d":"2024-12-15","tl":0,"n":0,"t":0},{"d":"2024-12-16","tl":0,"n":0,"t":0},{"d":"2024-12-17","tl":0,"n":0,"t":0},{"d":"2024-12-18","tl":0,"n":0,"t":0},{"d":"2024-12-19","tl":0,"n":0,"t":0},{"d":"2024-12-20","tl":0,"n":0,"t":0},{"d":"2024-12-21","tl":0,"n":0,"t":0},{"d":"2024-12-22","tl":0,"n":0,"t":0},{"d":"2024-12-23","tl":0,"n":0,"t":0},{"d":"2024-12-24","tl":0,"n":0,"t":0},{"d":"2024-12-25","tl":0,"n":0,"t":0},{"d":"2024-12-26","tl":0,"n":0,"t":0},{"d":"2024-12-27","tl":0,"n":0,"t":0},{"d":"2024-12-28","tl":0,"n":0,"t":0},{"d":"2024-12-29","tl":0,"n":0,"t":0},{"d":"2024-12-30","tl":0,"n":0,"t":0},{"d":"2024-12-31","tl":0,"n":0,"t":0},{"d":"2025-01-01","tl":0,"n":0,"t":0},{"d":"2025-01-02","tl":0,"n":0,"t":0},{"d":"2025-01-03","tl":0,"n":0,"t":0},{"d":"2025-01-04","tl":0,"n":0,"t":0},{"d":"2025-01-05","tl":0,"n":0,"t":0},{"d":"2025-01-06","tl":0,"n":0,"t":0},{"d":"2025-01-07","tl":0,"n":0,"t":0},{"d":"2025-01-08","tl":0,"n":0,"t":0},{"d":"2025-01-09","tl":0,"n":0,"t":0},{"d":"2025-01-10","tl":0,"n":0,"t":0},{"d":"2025-01-11","tl":0,"n":0,"t":0},{"d":"2025-01-12","tl":0,"n":0,"t":0},{"d":"2025-01-13","tl":0,"n":0,"t":0},{"d":"2025-01-14","tl":0,"n":0,"t":0},{"d":"2025-01-15","tl":0,"n":0,"t":0},{"d":"2025-01-16","tl":0,"n":0,"t":0},{"d":"2025-01-17","tl":0,"n":0,"t":0},{"d":"2025-01-18","tl":0,"n":0,"t":0},{"d":"2025-01-19","tl":0,"n":0,"t":0},{"d":"2025-01-20","tl":0,"n":0,"t":0},{"d":"2025-01-21","tl":0,"n":0,"t":0},{"d":"2025-01-22","tl":0,"n":0,"t":0},{"d":"2025-01-23","tl":0,"n":0,"t":0},{"d":"2025-01-24","tl":0,"n":0,"t":0},{"d":"2025-01-25","tl":0,"n":0,"t":0},{"d":"2025-01-26","tl":0,"n":0,"t":0},{"d":"2025-01-27","tl":0,"n":0,"t":0},{"d":"2025-01-28","tl":0,"n":0,"t":0},{"d":"2025-01-29","tl":0,"n":0,"t":0},{"d":"2025-01-30","tl":0,"n":0,"t":0},{"d":"2025-01-31","tl":0,"n":0,"t":0},{"d":"2025-02-01","tl":0,"n":0,"t":0},{"d":"2025-02-02","tl":0,"n":0,"t":0},{"d":"2025-02-03","tl":0,"n":0,"t":0},{"d":"2025-02-04","tl":0,"n":0,"t":0},{"d":"2025-02-05","tl":0,"n":0,"t":0},{"d":"2025-02-06","tl":0,"n":0,"t":0},{"d":"2025-02-07","tl":0,"n":0,"t":0},{"d":"2025-02-08","tl":0,"n":0,"t":0},{"d":"2025-02-09","tl":0,"n":0,"t":0},{"d":"2025-02-10","tl":0,"n":0,"t":0},{"d":"2025-02-11","tl":0,"n":0,"t":0},{"d":"2025-02-12","tl":0,"n":0,"t":0},{"d":"2025-02-13","tl":0,"n":0,"t":0},{"d":"2025-02-14","tl":0,"n":0,"t":0},{"d":"2025-02-15","tl":0,"n":0,"t":0},{"d":"2025-02-16","tl":0,"n":0,"t":0},{"d":"2025-02-17","tl":0,"n":0,"t":0},{"d":"2025-02-18","tl":0,"n":0,"t":0},{"d":"2025-02-19","tl":0,"n":0,"t":0},{"d":"2025-02-20","tl":0,"n":0,"t":0},{"d":"2025-02-21","tl":0,"n":0,"t":0},{"d":"2025-02-22","tl":0,"n":0,"t":0},{"d":"2025-02-23","tl":0,"n":0,"t":0},{"d":"2025-02-24","tl":0,"n":0,"t":0},{"d":"2025-02-25","tl":0,"n":0,"t":0},{"d":"2025-02-26","tl":0,"n":0,"t":0},{"d":"2025-02-27","tl":0,"n":0,"t":0},{"d":"2025-02-28","tl":0,"n":0,"t":0},{"d":"2025-03-01","tl":0,"n":0,"t":0},{"d":"2025-03-02","tl":0,"n":0,"t":0},{"d":"2025-03-03","tl":0,"n":0,"t":0},{"d":"2025-03-04","tl":0,"n":0,"t":0},{"d":"2025-03-05","tl":0,"n":0,"t":0},{"d":"2025-03-06","tl":0,"n":0,"t":0},{"d":"2025-03-07","tl":0,"n":0,"t":0},{"d":"2025-03-08","tl":0,"n":0,"t":0},{"d":"2025-03-09","tl":0,"n":0,"t":0},{"d":"2025-03-10","tl":0,"n":0,"t":0},{"d":"2025-03-11","tl":0,"n":0,"t":0},{"d":"2025-03-12","tl":0,"n":0,"t":0},{"d":"2025-03-13","tl":0,"n":0,"t":0},{"d":"2025-03-14","tl":0,"n":0,"t":0},{"d":"2025-03-15","tl":0,"n":0,"t":0},{"d":"2025-03-16","tl":0,"n":0,"t":0},{"d":"2025-03-17","tl":0,"n":0,"t":0},{"d":"2025-03-18","tl":0,"n":0,"t":0},{"d":"2025-03-19","tl":0,"n":0,"t":0},{"d":"2025-03-20","tl":0,"n":0,"t":0},{"d":"2025-03-21","tl":0,"n":0,"t":0},{"d":"2025-03-22","tl":0,"n":0,"t":0},{"d":"2025-03-23","tl":0,"n":0,"t":0},{"d":"2025-03-24","tl":0,"n":0,"t":0},{"d":"2025-03-25","tl":0,"n":0,"t":0},{"d":"2025-03-26","tl":0,"n":0,"t":0},{"d":"2025-03-27","tl":0,"n":0,"t":0},{"d":"2025-03-28","tl":0,"n":0,"t":0},{"d":"2025-03-29","tl":0,"n":0,"t":0},{"d":"2025-03-30","tl":0,"n":0,"t":0},{"d":"2025-03-31","tl":0,"n":0,"t":0},{"d":"2025-04-01","tl":0,"n":0,"t":0},{"d":"2025-04-02","tl":0,"n":0,"t":0},{"d":"2025-04-03","tl":0,"n":0,"t":0},{"d":"2025-04-04","tl":0,"n":0,"t":0},{"d":"2025-04-05","tl":0,"n":0,"t":0},{"d":"2025-04-06","tl":0,"n":0,"t":0},{"d":"2025-04-07","tl":0,"n":0,"t":0},{"d":"2025-04-08","tl":0,"n":0,"t":0},{"d":"2025-04-09","tl":0,"n":0,"t":0},{"d":"2025-04-10","tl":0,"n":0,"t":0},{"d":"2025-04-11","tl":0,"n":0,"t":0},{"d":"2025-04-12","tl":0,"n":0,"t":0},{"d":"2025-04-13","tl":0,"n":0,"t":0},{"d":"2025-04-14","tl":0,"n":0,"t":0},{"d":"2025-04-15","tl":0,"n":0,"t":0},{"d":"2025-04-16","tl":0,"n":0,"t":0},{"d":"2025-04-17","tl":0,"n":0,"t":0},{"d":"2025-04-18","tl":0,"n":0,"t":0},{"d":"2025-04-19","tl":0,"n":0,"t":0},{"d":"2025-04-20","tl":0,"n":0,"t":0},{"d":"2025-04-21","tl":0,"n":0,"t":0},{"d":"2025-04-22","tl":0,"n":0,"t":0},{"d":"2025-04-23","tl":0,"n":0,"t":0},{"d":"2025-04-24","tl":0,"n":0,"t":0},{"d":"2025-04-25","tl":0,"n":0,"t":0},{"d":"2025-04-26","tl":0,"n":0,"t":0},{"d":"2025-04-27","tl":0,"n":0,"t":0},{"d":"2025-04-28","tl":0,"n":0,"t":0},{"d":"2025-04-29","tl":0,"n":0,"t":0},{"d":"2025-04-30","tl":0,"n":0,"t":0},{"d":"2025-05-02","tl":11152,"n":4420,"t":13968},{"d":"2025-05-03","tl":10836,"n":4662,"t":13939},{"d":"2025-05-04","tl":8728,"n":3898,"t":11269},{"d":"2025-05-05","tl":9247,"n":4781,"t":12549},{"d":"2025-05-06","tl":7998,"n":4498,"t":11140},{"d":"2025-05-07","tl":11377,"n":4825,"t":14657},{"d":"2025-05-08","tl":13872,"n":6287,"t":18109},{"d":"2025-05-09","tl":8748,"n":4393,"t":11807},{"d":"2025-05-10","tl":7099,"n":3408,"t":9671},{"d":"2025-05-11","tl":17579,"n":6385,"t":21799},{"d":"2025-05-12","tl":9779,"n":3614,"t":12110},{"d":"2025-05-13","tl":8758,"n":3263,"t":11027},{"d":"2025-05-14","tl":4770,"n":3411,"t":7232},{"d":"2025-05-15","tl":5309,"n":4253,"t":8638},{"d":"2025-05-16","tl":23989,"n":10184,"t":29885},{"d":"2025-05-17","tl":16872,"n":8105,"t":21960},{"d":"2025-05-18","tl":12070,"n":6491,"t":16629},{"d":"2025-05-19","tl":12374,"n":6743,"t":17012},{"d":"2025-05-20","tl":8899,"n":5018,"t":12533},{"d":"2025-05-21","tl":7195,"n":4468,"t":10512},{"d":"2025-05-22","tl":13281,"n":6956,"t":17802},{"d":"2025-05-23","tl":8344,"n":6470,"t":13264},{"d":"2025-05-24","tl":3756,"n":2469,"t":5618},{"d":"2025-05-25","tl":8806,"n":5261,"t":12632},{"d":"2025-05-26","tl":14587,"n":7865,"t":19736},{"d":"2025-05-27","tl":9524,"n":5587,"t":13425},{"d":"2025-05-28","tl":7076,"n":4446,"t":10357},{"d":"2025-05-29","tl":9231,"n":4079,"t":12033},{"d":"2025-05-30","tl":13535,"n":8283,"t":19319},{"d":"2025-05-31","tl":8111,"n":5249,"t":11882},{"d":"2025-06-01","tl":9005,"n":5450,"t":12886},{"d":"2025-06-02","tl":9396,"n":7124,"t":14782},{"d":"2025-06-03","tl":10209,"n":5569,"t":14118},{"d":"2025-06-04","tl":10944,"n":6892,"t":16003},{"d":"2025-06-05","tl":30418,"n":12752,"t":38388},{"d":"2025-06-06","tl":17655,"n":10526,"t":24887},{"d":"2025-06-07","tl":9984,"n":5738,"t":14090},{"d":"2025-06-08","tl":17801,"n":13287,"t":27080},{"d":"2025-06-09","tl":16580,"n":9727,"t":22795},{"d":"2025-06-10","tl":9730,"n":5590,"t":13597},{"d":"2025-06-11","tl":11644,"n":6447,"t":16260},{"d":"2025-06-12","tl":15938,"n":8864,"t":22036},{"d":"2025-06-13","tl":10992,"n":7009,"t":16039},{"d":"2025-06-14","tl":21726,"n":9534,"t":28532},{"d":"2025-06-15","tl":14505,"n":7138,"t":19317},{"d":"2025-06-16","tl":14800,"n":9077,"t":21521},{"d":"2025-06-17","tl":26195,"n":12992,"t":34450},{"d":"2025-06-18","tl":12198,"n":5853,"t":16198},{"d":"2025-06-19","tl":20886,"n":9607,"t":26935},{"d":"2025-06-20","tl":14845,"n":9528,"t":21602},{"d":"2025-06-21","tl":25457,"n":9706,"t":31549},{"d":"2025-06-22","tl":20724,"n":13339,"t":30128},{"d":"2025-06-23","tl":33395,"n":22492,"t":48892},{"d":"2025-06-24","tl":29666,"n":14466,"t":38438},{"d":"2025-06-25","tl":23381,"n":13890,"t":32452},{"d":"2025-06-26","tl":18412,"n":11543,"t":26122},{"d":"2025-06-27","tl":15583,"n":9415,"t":22117},{"d":"2025-06-28","tl":14926,"n":8929,"t":21034},{"d":"2025-06-29","tl":13944,"n":8010,"t":19320},{"d":"2025-06-30","tl":10187,"n":6396,"t":14870},{"d":"2025-07-01","tl":16824,"n":11989,"t":25517},{"d":"2025-07-02","tl":16685,"n":10793,"t":24188},{"d":"2025-07-03","tl":13843,"n":6445,"t":18100},{"d":"2025-07-04","tl":10202,"n":3867,"t":12811},{"d":"2025-07-05","tl":7351,"n":3972,"t":10227},{"d":"2025-07-06","tl":11395,"n":6257,"t":15897},{"d":"2025-07-07","tl":13746,"n":6893,"t":18718},{"d":"2025-07-08","tl":14055,"n":7772,"t":19453},{"d":"2025-07-09","tl":14015,"n":6606,"t":18399},{"d":"2025-07-10","tl":12656,"n":6191,"t":16787},{"d":"2025-07-11","tl":10590,"n":4853,"t":13809},{"d":"2025-07-12","tl":33445,"n":10701,"t":39022},{"d":"2025-07-13","tl":18899,"n":7811,"t":23479},{"d":"2025-07-14","tl":9301,"n":4481,"t":12207},{"d":"2025-07-15","tl":12399,"n":6982,"t":17065},{"d":"2025-07-16","tl":27126,"n":11485,"t":33535},{"d":"2025-07-17","tl":15702,"n":8060,"t":20776},{"d":"2025-07-18","tl":18664,"n":8471,"t":23616},{"d":"2025-07-19","tl":13146,"n":6670,"t":17373},{"d":"2025-07-20","tl":21735,"n":9585,"t":27153},{"d":"2025-07-21","tl":15611,"n":7182,"t":20070},{"d":"2025-07-22","tl":16607,"n":7776,"t":21451},{"d":"2025-07-23","tl":10316,"n":4939,"t":13482},{"d":"2025-07-24","tl":14945,"n":7688,"t":19983},{"d":"2025-07-25","tl":9036,"n":5234,"t":12447},{"d":"2025-07-26","tl":11414,"n":5584,"t":14983},{"d":"2025-07-27","tl":7362,"n":3597,"t":9740},{"d":"2025-07-28","tl":7940,"n":2978,"t":9873},{"d":"2025-07-29","tl":14479,"n":6982,"t":19058},{"d":"2025-07-30","tl":14109,"n":7789,"t":19481},{"d":"2025-07-31","tl":15820,"n":7308,"t":20348},{"d":"2025-08-01","tl":18784,"n":9473,"t":24602},{"d":"2025-08-02","tl":8600,"n":4461,"t":11509},{"d":"2025-08-03","tl":8827,"n":4461,"t":11742},{"d":"2025-08-04","tl":12100,"n":5774,"t":15672},{"d":"2025-08-05","tl":11136,"n":4769,"t":14157},{"d":"2025-08-06","tl":11280,"n":4631,"t":14229},{"d":"2025-08-07","tl":11183,"n":7072,"t":16109},{"d":"2025-08-08","tl":8696,"n":4504,"t":11753},{"d":"2025-08-09","tl":7990,"n":4455,"t":11047},{"d":"2025-08-10","tl":8854,"n":4756,"t":12060},{"d":"2025-08-11","tl":12323,"n":7420,"t":17501},{"d":"2025-08-12","tl":8529,"n":5546,"t":12599},{"d":"2025-08-13","tl":10082,"n":4393,"t":12860},{"d":"2025-08-14","tl":7792,"n":3133,"t":9766},{"d":"2025-08-15","tl":11529,"n":5748,"t":15503},{"d":"2025-08-16","tl":8544,"n":4220,"t":11320},{"d":"2025-08-17","tl":12164,"n":5959,"t":15871},{"d":"2025-08-18","tl":18064,"n":7026,"t":22102},{"d":"2025-08-19","tl":12484,"n":6412,"t":16723},{"d":"2025-08-20","tl":9347,"n":4269,"t":12114},{"d":"2025-08-21","tl":14358,"n":6086,"t":17991},{"d":"2025-08-22","tl":9724,"n":6589,"t":14618},{"d":"2025-08-23","tl":3852,"n":2777,"t":6002},{"d":"2025-08-24","tl":8719,"n":5690,"t":12696},{"d":"2025-08-25","tl":12510,"n":5989,"t":16493},{"d":"2025-08-26","tl":11076,"n":5283,"t":14633},{"d":"2025-08-27","tl":16331,"n":7558,"t":21072},{"d":"2025-08-28","tl":10241,"n":4540,"t":13094},{"d":"2025-08-29","tl":6732,"n":3068,"t":8720},{"d":"2025-08-30","tl":8753,"n":3176,"t":10578},{"d":"2025-08-31","tl":13774,"n":6186,"t":17670},{"d":"2025-09-01","tl":14795,"n":8040,"t":19911},{"d":"2025-09-02","tl":14930,"n":7342,"t":19748},{"d":"2025-09-03","tl":13757,"n":7870,"t":19292},{"d":"2025-09-04","tl":11365,"n":4351,"t":13989},{"d":"2025-09-05","tl":14753,"n":6144,"t":18356},{"d":"2025-09-06","tl":7978,"n":3121,"t":9923},{"d":"2025-09-07","tl":8389,"n":4604,"t":11637},{"d":"2025-09-08","tl":18452,"n":10010,"t":24800},{"d":"2025-09-09","tl":10267,"n":6422,"t":14826},{"d":"2025-09-10","tl":46645,"n":14525,"t":54808},{"d":"2025-09-11","tl":9428,"n":4847,"t":12912},{"d":"2025-09-12","tl":8225,"n":3484,"t":10549},{"d":"2025-09-13","tl":12156,"n":4963,"t":15292},{"d":"2025-09-14","tl":8320,"n":4914,"t":11825},{"d":"2025-09-15","tl":12466,"n":8232,"t":18256},{"d":"2025-09-16","tl":14276,"n":7605,"t":19056},{"d":"2025-09-17","tl":14426,"n":5691,"t":18018},{"d":"2025-09-18","tl":12668,"n":5341,"t":15712},{"d":"2025-09-19","tl":13276,"n":6689,"t":17523},{"d":"2025-09-20","tl":14402,"n":7502,"t":19132},{"d":"2025-09-21","tl":6609,"n":4020,"t":9495},{"d":"2025-09-22","tl":8326,"n":3492,"t":10702},{"d":"2025-09-23","tl":16367,"n":7714,"t":21286},{"d":"2025-09-24","tl":19853,"n":7938,"t":24335},{"d":"2025-09-25","tl":17992,"n":6655,"t":21701},{"d":"2025-09-26","tl":13946,"n":6636,"t":18062},{"d":"2025-09-27","tl":16973,"n":7898,"t":21672},{"d":"2025-09-28","tl":15158,"n":5837,"t":18395},{"d":"2025-09-29","tl":13621,"n":6234,"t":17521},{"d":"2025-09-30","tl":11045,"n":3586,"t":13228},{"d":"2025-10-01","tl":13524,"n":5579,"t":16990},{"d":"2025-10-02","tl":13372,"n":5799,"t":16991},{"d":"2025-10-03","tl":18253,"n":8859,"t":24037},{"d":"2025-10-04","tl":10864,"n":6303,"t":15256},{"d":"2025-10-05","tl":9695,"n":5292,"t":13238},{"d":"2025-10-06","tl":12003,"n":6414,"t":16233},{"d":"2025-10-07","tl":7964,"n":4065,"t":10834},{"d":"2025-10-08","tl":14330,"n":4665,"t":17188},{"d":"2025-10-09","tl":8594,"n":4000,"t":11353},{"d":"2025-10-10","tl":13895,"n":6342,"t":17850},{"d":"2025-10-11","tl":10418,"n":5730,"t":14375},{"d":"2025-10-12","tl":13283,"n":6566,"t":17446},{"d":"2025-10-13","tl":6628,"n":2419,"t":8309},{"d":"2025-10-14","tl":14342,"n":5090,"t":17519},{"d":"2025-10-15","tl":5356,"n":1876,"t":6601},{"d":"2025-10-16","tl":11391,"n":5043,"t":14832},{"d":"2025-10-17","tl":9318,"n":4707,"t":12435},{"d":"2025-10-18","tl":11295,"n":4718,"t":14312},{"d":"2025-10-19","tl":13758,"n":5328,"t":17066},{"d":"2025-10-20","tl":7063,"n":2996,"t":9063},{"d":"2025-10-21","tl":7333,"n":3456,"t":9746},{"d":"2025-10-22","tl":9779,"n":4117,"t":12381},{"d":"2025-10-23","tl":9943,"n":4782,"t":13039},{"d":"2025-10-24","tl":11347,"n":5360,"t":14716},{"d":"2025-10-25","tl":6069,"n":3130,"t":8128},{"d":"2025-10-26","tl":8797,"n":3585,"t":10994},{"d":"2025-10-27","tl":9380,"n":4031,"t":11937},{"d":"2025-10-28","tl":4901,"n":1917,"t":6216},{"d":"2025-10-29","tl":11480,"n":4779,"t":14305},{"d":"2025-10-30","tl":10672,"n":4762,"t":13626},{"d":"2025-10-31","tl":14092,"n":5266,"t":17185},{"d":"2025-11-01","tl":16053,"n":5636,"t":19129},{"d":"2025-11-02","tl":10772,"n":4986,"t":13954},{"d":"2025-11-03","tl":6591,"n":3370,"t":8908},{"d":"2025-11-04","tl":17938,"n":7183,"t":21773},{"d":"2025-11-05","tl":20655,"n":8369,"t":25331},{"d":"2025-11-06","tl":11932,"n":4968,"t":15225},{"d":"2025-11-07","tl":16183,"n":5789,"t":19421},{"d":"2025-11-08","tl":16263,"n":6435,"t":19955},{"d":"2025-11-09","tl":20553,"n":7965,"t":24739},{"d":"2025-11-10","tl":13932,"n":6063,"t":17613},{"d":"2025-11-11","tl":8892,"n":3121,"t":10769},{"d":"2025-11-12","tl":9427,"n":3611,"t":11488},{"d":"2025-11-13","tl":6009,"n":2600,"t":7610},{"d":"2025-11-14","tl":13567,"n":6024,"t":16829},{"d":"2025-11-15","tl":15381,"n":7183,"t":19147},{"d":"2025-11-16","tl":10515,"n":5094,"t":13579},{"d":"2025-11-17","tl":8869,"n":4345,"t":11698},{"d":"2025-11-18","tl":7069,"n":3006,"t":8958},{"d":"2025-11-19","tl":12241,"n":5035,"t":15340},{"d":"2025-11-20","tl":19173,"n":7328,"t":23249},{"d":"2025-11-21","tl":11692,"n":4651,"t":14487},{"d":"2025-11-22","tl":16767,"n":7634,"t":21223},{"d":"2025-11-23","tl":19619,"n":6043,"t":22299},{"d":"2025-11-24","tl":14677,"n":5910,"t":18176},{"d":"2025-11-25","tl":8284,"n":3787,"t":10798},{"d":"2025-11-26","tl":17085,"n":6598,"t":20976},{"d":"2025-11-27","tl":6764,"n":2885,"t":8718},{"d":"2025-11-28","tl":16405,"n":7385,"t":20790},{"d":"2025-11-29","tl":12106,"n":5897,"t":15621},{"d":"2025-11-30","tl":9720,"n":4785,"t":12746},{"d":"2025-12-01","tl":13397,"n":6125,"t":16944},{"d":"2025-12-02","tl":15422,"n":6221,"t":18850},{"d":"2025-12-03","tl":9029,"n":4594,"t":12075},{"d":"2025-12-04","tl":10248,"n":3341,"t":12154},{"d":"2025-12-05","tl":9681,"n":4546,"t":12666},{"d":"2025-12-06","tl":9569,"n":5806,"t":13345},{"d":"2025-12-07","tl":8835,"n":5092,"t":12231},{"d":"2025-12-08","tl":9125,"n":5991,"t":13267},{"d":"2025-12-09","tl":6697,"n":2799,"t":8547},{"d":"2025-12-10","tl":8100,"n":2959,"t":9868},{"d":"2025-12-11","tl":13849,"n":5563,"t":17109},{"d":"2025-12-12","tl":7634,"n":3974,"t":10351},{"d":"2025-12-13","tl":8650,"n":4462,"t":11661},{"d":"2025-12-14","tl":5050,"n":2236,"t":6567},{"d":"2025-12-15","tl":6772,"n":8629,"t":14025},{"d":"2025-12-16","tl":11540,"n":6572,"t":16039},{"d":"2025-12-17","tl":8558,"n":4168,"t":11328},{"d":"2025-12-18","tl":3894,"n":1850,"t":5213},{"d":"2025-12-19","tl":7964,"n":2997,"t":9753},{"d":"2025-12-20","tl":4314,"n":2029,"t":5684},{"d":"2025-12-21","tl":2898,"n":1233,"t":3776},{"d":"2025-12-22","tl":3566,"n":1487,"t":4640},{"d":"2025-12-23","tl":8342,"n":4634,"t":11517},{"d":"2025-12-24","tl":15199,"n":3201,"t":16728},{"d":"2025-12-25","tl":14362,"n":5040,"t":17064},{"d":"2025-12-26","tl":11440,"n":4768,"t":14082},{"d":"2025-12-27","tl":7340,"n":2904,"t":9107},{"d":"2025-12-28","tl":6880,"n":3115,"t":9005},{"d":"2025-12-29","tl":3114,"n":1098,"t":3940},{"d":"2025-12-30","tl":6874,"n":1968,"t":8009},{"d":"2025-12-31","tl":21556,"n":8522,"t":26123},{"d":"2026-01-01","tl":7955,"n":4334,"t":10804},{"d":"2026-01-02","tl":12620,"n":4558,"t":15148},{"d":"2026-01-03","tl":27624,"n":7913,"t":31900},{"d":"2026-01-04","tl":10594,"n":3401,"t":12711},{"d":"2026-01-05","tl":18538,"n":6730,"t":22313},{"d":"2026-01-06","tl":12592,"n":6570,"t":17269},{"d":"2026-01-07","tl":19193,"n":9118,"t":24752},{"d":"2026-01-08","tl":16367,"n":8076,"t":21262},{"d":"2026-01-09","tl":11221,"n":6195,"t":15623},{"d":"2026-01-10","tl":12695,"n":3952,"t":15086},{"d":"2026-01-11","tl":14946,"n":4815,"t":17705},{"d":"2026-01-12","tl":13446,"n":5749,"t":17292},{"d":"2026-01-13","tl":22586,"n":6816,"t":27220},{"d":"2026-01-14","tl":12549,"n":5111,"t":16034},{"d":"2026-01-15","tl":22903,"n":6658,"t":26895},{"d":"2026-01-16","tl":18201,"n":5959,"t":21672},{"d":"2026-01-17","tl":16438,"n":7429,"t":20995},{"d":"2026-01-18","tl":13328,"n":5369,"t":16601},{"d":"2026-01-19","tl":19157,"n":6838,"t":23153},{"d":"2026-01-20","tl":19799,"n":6612,"t":23376},{"d":"2026-01-21","tl":11416,"n":4009,"t":13939},{"d":"2026-01-22","tl":18037,"n":5896,"t":21190},{"d":"2026-01-23","tl":15291,"n":5407,"t":18093},{"d":"2026-01-24","tl":20613,"n":7548,"t":24607},{"d":"2026-01-25","tl":18584,"n":7449,"t":22873},{"d":"2026-01-26","tl":23620,"n":10514,"t":29666},{"d":"2026-01-27","tl":7944,"n":3374,"t":10173},{"d":"2026-01-28","tl":20128,"n":6551,"t":23795},{"d":"2026-01-29","tl":16589,"n":5904,"t":19866},{"d":"2026-01-30","tl":8857,"n":5103,"t":12386},{"d":"2026-01-31","tl":16391,"n":6774,"t":20440},{"d":"2026-02-01","tl":9840,"n":4547,"t":12752},{"d":"2026-02-02","tl":16640,"n":7472,"t":21227},{"d":"2026-02-03","tl":9466,"n":4151,"t":12119},{"d":"2026-02-04","tl":7104,"n":3405,"t":9521},{"d":"2026-02-05","tl":11261,"n":3434,"t":13178},{"d":"2026-02-06","tl":13652,"n":4819,"t":16239},{"d":"2026-02-07","tl":7634,"n":3164,"t":9567},{"d":"2026-02-08","tl":14315,"n":5442,"t":17364},{"d":"2026-02-09","tl":8114,"n":4454,"t":11053},{"d":"2026-02-10","tl":8644,"n":2902,"t":10345},{"d":"2026-02-11","tl":12476,"n":4780,"t":15325},{"d":"2026-02-12","tl":8267,"n":4002,"t":10776},{"d":"2026-02-13","tl":4125,"n":1891,"t":5447},{"d":"2026-02-14","tl":3716,"n":2623,"t":5777},{"d":"2026-02-15","tl":3292,"n":3351,"t":6107},{"d":"2026-02-16","tl":6482,"n":3192,"t":8693},{"d":"2026-02-17","tl":7935,"n":4142,"t":10714},{"d":"2026-02-18","tl":7673,"n":4590,"t":10938},{"d":"2026-02-19","tl":9391,"n":4150,"t":12230},{"d":"2026-02-20","tl":2529,"n":1287,"t":3556},{"d":"2026-02-21","tl":8390,"n":4640,"t":11533},{"d":"2026-02-22","tl":9819,"n":3940,"t":12432},{"d":"2026-02-23","tl":13720,"n":7103,"t":18557},{"d":"2026-02-24","tl":8737,"n":2888,"t":10511},{"d":"2026-02-25","tl":10095,"n":5797,"t":14172},{"d":"2026-02-26","tl":7662,"n":5035,"t":11419},{"d":"2026-02-27","tl":11252,"n":4493,"t":13881},{"d":"2026-02-28","tl":23491,"n":6401,"t":27315},{"d":"2026-03-01","tl":16196,"n":6510,"t":20343},{"d":"2026-03-02","tl":14799,"n":5880,"t":18466},{"d":"2026-03-03","tl":13161,"n":6120,"t":17007},{"d":"2026-03-04","tl":14526,"n":4281,"t":16976},{"d":"2026-03-05","tl":15141,"n":6678,"t":19213},{"d":"2026-03-06","tl":12075,"n":5303,"t":15529},{"d":"2026-03-07","tl":12937,"n":5957,"t":16779},{"d":"2026-03-08","tl":9557,"n":4042,"t":12174},{"d":"2026-03-09","tl":14285,"n":4953,"t":17375},{"d":"2026-03-10","tl":10503,"n":5088,"t":13959},{"d":"2026-03-11","tl":9386,"n":5052,"t":12807},{"d":"2026-03-12","tl":9654,"n":4475,"t":12653},{"d":"2026-03-13","tl":12166,"n":5052,"t":15229},{"d":"2026-03-14","tl":10605,"n":5363,"t":14069},{"d":"2026-03-15","tl":6503,"n":3080,"t":8523},{"d":"2026-03-16","tl":15854,"n":5750,"t":19304},{"d":"2026-03-17","tl":13698,"n":5752,"t":17238},{"d":"2026-03-18","tl":9539,"n":3421,"t":11551},{"d":"2026-03-19","tl":7089,"n":2636,"t":8674},{"d":"2026-03-20","tl":12161,"n":4685,"t":14995},{"d":"2026-03-21","tl":23681,"n":8849,"t":28425},{"d":"2026-03-22","tl":16505,"n":8191,"t":21226},{"d":"2026-03-23","tl":12950,"n":5853,"t":16403},{"d":"2026-03-24","tl":6125,"n":2313,"t":7669},{"d":"2026-03-25","tl":12141,"n":4806,"t":15137},{"d":"2026-03-26","tl":14941,"n":5815,"t":18551},{"d":"2026-03-27","tl":8327,"n":3563,"t":10699},{"d":"2026-03-28","tl":7909,"n":3486,"t":10236},{"d":"2026-03-29","tl":11102,"n":4704,"t":14144},{"d":"2026-03-30","tl":10804,"n":5080,"t":14082},{"d":"2026-03-31","tl":18378,"n":6587,"t":21951},{"d":"2026-04-01","tl":13720,"n":5351,"t":16835},{"d":"2026-04-02","tl":21190,"n":8788,"t":26042},{"d":"2026-04-03","tl":17079,"n":6231,"t":20701},{"d":"2026-04-04","tl":13977,"n":4867,"t":16722},{"d":"2026-04-05","tl":32070,"n":11124,"t":38333},{"d":"2026-04-06","tl":13907,"n":6250,"t":17657},{"d":"2026-04-07","tl":30755,"n":13507,"t":38995},{"d":"2026-04-08","tl":19982,"n":9156,"t":25594},{"d":"2026-04-09","tl":24265,"n":10318,"t":30406},{"d":"2026-04-10","tl":19820,"n":8057,"t":24612},{"d":"2026-04-11","tl":17307,"n":6790,"t":21241},{"d":"2026-04-12","tl":15904,"n":6268,"t":19483},{"d":"2026-04-13","tl":17634,"n":7786,"t":22305},{"d":"2026-04-14","tl":12057,"n":5477,"t":15517},{"d":"2026-04-15","tl":15948,"n":6351,"t":19610},{"d":"2026-04-16","tl":14440,"n":7409,"t":19125},{"d":"2026-04-17","tl":20202,"n":7179,"t":24205},{"d":"2026-04-18","tl":16767,"n":5669,"t":19990},{"d":"2026-04-19","tl":23930,"n":7425,"t":27985},{"d":"2026-04-20","tl":15915,"n":6181,"t":19605},{"d":"2026-04-21","tl":21791,"n":8847,"t":27210},{"d":"2026-04-22","tl":18589,"n":7117,"t":22476},{"d":"2026-04-23","tl":15181,"n":6094,"t":18714},{"d":"2026-04-24","tl":12517,"n":4758,"t":15041},{"d":"2026-04-25","tl":23669,"n":7560,"t":28124},{"d":"2026-04-26","tl":14100,"n":7002,"t":18717},{"d":"2026-04-27","tl":17777,"n":6073,"t":21132},{"d":"2026-04-28","tl":14689,"n":5458,"t":18068},{"d":"2026-04-29","tl":12040,"n":5154,"t":15525},{"d":"2026-04-30","tl":15397,"n":7176,"t":19765},{"d":"2026-05-01","tl":8459,"n":5046,"t":12115},{"d":"2026-05-02","tl":10795,"n":3847,"t":13054},{"d":"2026-05-03","tl":13728,"n":6387,"t":17827},{"d":"2026-05-04","tl":14335,"n":6978,"t":18951},{"d":"2026-05-05","tl":7812,"n":2867,"t":9748},{"d":"2026-05-06","tl":11210,"n":6038,"t":15353},{"d":"2026-05-07","tl":16591,"n":6086,"t":20123},{"d":"2026-05-08","tl":12050,"n":6509,"t":16365},{"d":"2026-05-09","tl":9240,"n":3500,"t":11360},{"d":"2026-05-10","tl":18502,"n":6240,"t":21791},{"d":"2026-05-11","tl":11426,"n":4625,"t":14099},{"d":"2026-05-12","tl":14806,"n":5412,"t":17676},{"d":"2026-05-13","tl":7953,"n":4234,"t":10760},{"d":"2026-05-14","tl":5081,"n":2526,"t":6846},{"d":"2026-05-15","tl":6701,"n":3152,"t":8736},{"d":"2026-05-16","tl":14402,"n":6079,"t":17646},{"d":"2026-05-17","tl":14496,"n":6785,"t":18536},{"d":"2026-05-18","tl":16329,"n":7417,"t":21040},{"d":"2026-05-19","tl":7925,"n":3714,"t":10368},{"d":"2026-05-20","tl":9522,"n":3849,"t":11868},{"d":"2026-05-21","tl":8171,"n":4713,"t":11529},{"d":"2026-05-22","tl":16218,"n":6692,"t":20220},{"d":"2026-05-23","tl":15745,"n":6289,"t":19651},{"d":"2026-05-24","tl":18734,"n":8083,"t":23686},{"d":"2026-05-25","tl":14947,"n":7138,"t":19498},{"d":"2026-05-26","tl":14993,"n":7889,"t":20170},{"d":"2026-05-27","tl":13883,"n":6442,"t":17852},{"d":"2026-05-28","tl":7504,"n":2486,"t":9054},{"d":"2026-05-29","tl":13120,"n":6237,"t":17110},{"d":"2026-05-30","tl":15774,"n":6501,"t":19196},{"d":"2026-05-31","tl":7508,"n":3229,"t":9493},{"d":"2026-06-01","tl":10127,"n":2792,"t":11766},{"d":"2026-06-02","tl":3037,"n":1584,"t":4212},{"d":"2026-06-03","tl":9470,"n":3963,"t":12040},{"d":"2026-06-04","tl":17521,"n":6564,"t":21062},{"d":"2026-06-05","tl":11504,"n":5400,"t":14880},{"d":"2026-06-06","tl":8355,"n":4414,"t":11338},{"d":"2026-06-07","tl":6714,"n":2416,"t":8322},{"d":"2026-06-08","tl":16887,"n":6095,"t":20369},{"d":"2026-06-09","tl":15619,"n":4197,"t":17948},{"d":"2026-06-10","tl":13870,"n":6530,"t":18105},{"d":"2026-06-11","tl":18229,"n":8832,"t":23924},{"d":"2026-06-12","tl":16431,"n":6319,"t":20397},{"d":"2026-06-13","tl":11719,"n":5252,"t":15093},{"d":"2026-06-14","tl":26829,"n":7173,"t":31111},{"d":"2026-06-15","tl":12989,"n":4191,"t":15319},{"d":"2026-06-16","tl":6455,"n":1948,"t":7659},{"d":"2026-06-17","tl":9103,"n":4536,"t":12208},{"d":"2026-06-18","tl":16440,"n":5453,"t":19366},{"d":"2026-06-19","tl":11664,"n":4644,"t":14425},{"d":"2026-06-20","tl":22915,"n":8549,"t":27366},{"d":"2026-06-21","tl":19780,"n":8666,"t":24966},{"d":"2026-06-22","tl":10993,"n":5431,"t":14408},{"d":"2026-06-23","tl":10429,"n":4507,"t":13042},{"d":"2026-06-24","tl":16454,"n":7816,"t":21205},{"d":"2026-06-25","tl":10857,"n":4632,"t":13803},{"d":"2026-06-26","tl":16722,"n":6610,"t":20733},{"d":"2026-06-27","tl":17067,"n":5994,"t":20568},{"d":"2026-06-28","tl":12186,"n":5471,"t":15420},{"d":"2026-06-29","tl":16458,"n":7660,"t":21060},{"d":"2026-06-30","tl":15448,"n":7965,"t":20430},{"d":"2026-07-01","tl":8605,"n":4463,"t":11625},{"d":"2026-07-02","tl":11058,"n":3789,"t":13285},{"d":"2026-07-03","tl":9192,"n":3381,"t":11052},{"d":"2026-07-04","tl":13757,"n":4461,"t":16160},{"d":"2026-07-05","tl":14322,"n":6699,"t":18297},{"d":"2026-07-06","tl":8981,"n":3835,"t":11234},{"d":"2026-07-07","tl":6532,"n":3123,"t":8537},{"d":"2026-07-08","tl":9569,"n":3727,"t":11768},{"d":"2026-07-09","tl":5287,"n":1882,"t":6521},{"d":"2026-07-10","tl":11469,"n":4101,"t":13971},{"d":"2026-07-11","tl":14605,"n":7380,"t":19155},{"d":"2026-07-12","tl":13575,"n":6359,"t":17596},{"d":"2026-07-13","tl":10845,"n":6323,"t":15161},{"d":"2026-07-14","tl":10191,"n":6002,"t":14236},{"d":"2026-07-15","tl":8611,"n":4709,"t":11886},{"d":"2026-07-16","tl":6397,"n":2874,"t":8423},{"d":"2026-07-17","tl":11541,"n":5065,"t":14645},{"d":"2026-07-18","tl":4958,"n":2534,"t":6736},{"d":"2026-07-19","tl":7282,"n":4886,"t":10650},{"d":"2026-07-20","tl":11394,"n":5614,"t":14971},{"d":"2026-07-21","tl":9773,"n":4547,"t":12671},{"d":"2026-07-22","tl":12134,"n":4412,"t":14771},{"d":"2026-07-23","tl":7885,"n":3731,"t":10450},{"d":"2026-07-24","tl":5617,"n":3182,"t":7838},{"d":"2026-07-25","tl":4405,"n":2596,"t":6248},{"d":"2026-07-26","tl":12545,"n":4956,"t":15400},{"d":"2026-07-27","tl":11144,"n":5189,"t":14432},{"d":"2026-07-28","tl":8408,"n":3889,"t":10873},{"d":"2026-07-29","tl":9375,"n":3551,"t":11553},{"d":"2026-07-30","tl":7848,"n":3673,"t":10335},{"d":"2026-07-31","tl":5723,"n":3275,"t":8013},{"d":"2026-08-01","tl":12423,"n":5431,"t":15680},{"d":"2026-08-02","tl":12925,"n":4654,"t":15620},{"d":"2026-08-03","tl":12166,"n":4823,"t":15167},{"d":"2026-08-04","tl":7870,"n":3151,"t":9920},{"d":"2026-08-05","tl":9250,"n":5151,"t":12707},{"d":"2026-08-06","tl":8818,"n":4464,"t":11712},{"d":"2026-08-07","tl":9745,"n":4103,"t":12198},{"d":"2026-08-08","tl":9325,"n":3259,"t":11072},{"d":"2026-08-09","tl":8072,"n":3592,"t":10151},{"d":"2026-08-10","tl":9547,"n":4066,"t":12102},{"d":"2026-08-11","tl":9744,"n":5339,"t":13188},{"d":"2026-08-12","tl":12593,"n":4818,"t":15583},{"d":"2026-08-13","tl":6046,"n":3597,"t":8653},{"d":"2026-08-14","tl":9796,"n":4521,"t":12700},{"d":"2026-08-15","tl":6378,"n":3110,"t":8361},{"d":"2026-08-16","tl":8845,"n":4638,"t":11952},{"d":"2026-08-17","tl":7143,"n":3347,"t":9282},{"d":"2026-08-18","tl":9095,"n":3773,"t":11371},{"d":"2026-08-19","tl":7631,"n":3961,"t":10251},{"d":"2026-08-20","tl":4731,"n":2621,"t":6518},{"d":"2026-08-21","tl":9948,"n":5025,"t":13079},{"d":"2026-08-22","tl":7181,"n":3855,"t":9718},{"d":"2026-08-23","tl":5814,"n":2785,"t":7577},{"d":"2026-08-24","tl":9547,"n":4620,"t":12157},{"d":"2026-08-25","tl":12150,"n":4788,"t":14923},{"d":"2026-08-26","tl":6480,"n":2908,"t":8250},{"d":"2026-08-27","tl":12099,"n":4769,"t":14744},{"d":"2026-08-28","tl":14273,"n":6781,"t":18238},{"d":"2026-08-29","tl":7170,"n":3607,"t":9466},{"d":"2026-08-30","tl":10930,"n":5312,"t":14043},{"d":"2026-08-31","tl":16206,"n":8314,"t":21324},{"d":"2026-09-01","tl":10961,"n":5303,"t":14265},{"d":"2026-09-02","tl":13736,"n":5049,"t":16697},{"d":"2026-09-03","tl":9945,"n":4901,"t":13102},{"d":"2026-09-04","tl":9410,"n":5597,"t":13205},{"d":"2026-09-05","tl":4218,"n":1926,"t":5511},{"d":"2026-09-06","tl":12280,"n":4551,"t":14737},{"d":"2026-09-07","tl":12810,"n":5844,"t":16137},{"d":"2026-09-08","tl":9062,"n":4942,"t":12373},{"d":"2026-09-09","tl":5988,"n":2910,"t":7892},{"d":"2026-09-10","tl":7338,"n":3188,"t":9346},{"d":"2026-09-11","tl":8189,"n":3417,"t":10361},{"d":"2026-09-12","tl":5410,"n":2766,"t":7237},{"d":"2026-09-13","tl":5583,"n":2402,"t":7039},{"d":"2026-09-14","tl":16341,"n":6199,"t":19809},{"d":"2026-09-15","tl":12284,"n":4614,"t":14769},{"d":"2026-09-16","tl":9499,"n":4063,"t":12036},{"d":"2026-09-17","tl":7586,"n":4578,"t":10811},{"d":"2026-09-18","tl":14955,"n":5835,"t":18411},{"d":"2026-09-19","tl":13268,"n":5327,"t":16440},{"d":"2026-09-20","tl":11095,"n":4668,"t":13936},{"d":"2026-09-21","tl":17248,"n":8203,"t":21992},{"d":"2026-09-22","tl":5669,"n":2761,"t":7512},{"d":"2026-09-23","tl":8174,"n":4010,"t":10737},{"d":"2026-09-24","tl":6195,"n":3303,"t":8347},{"d":"2026-09-25","tl":3419,"n":1745,"t":4628},{"d":"2026-09-26","tl":11064,"n":4408,"t":13582},{"d":"2026-09-27","tl":6293,"n":2934,"t":8109},{"d":"2026-09-28","tl":5642,"n":2268,"t":7004},{"d":"2026-09-29","tl":4523,"n":1874,"t":5763},{"d":"2026-09-30","tl":7634,"n":3151,"t":9622},{"d":"2026-10-01","tl":7823,"n":3469,"t":10009},{"d":"2026-10-02","tl":7328,"n":3225,"t":9342},{"d":"2026-10-03","tl":8575,"n":4135,"t":11084},{"d":"2026-10-04","tl":9610,"n":4186,"t":12000},{"d":"2026-10-05","tl":9224,"n":4301,"t":11822},{"d":"2026-10-06","tl":11050,"n":4969,"t":14068},{"d":"2026-10-07","tl":5708,"n":2686,"t":7426},{"d":"2026-10-08","tl":9340,"n":4560,"t":12119},{"d":"2026-10-09","tl":8341,"n":5157,"t":11925},{"d":"2026-10-10","tl":9424,"n":3856,"t":11449},{"d":"2026-10-11","tl":7802,"n":3954,"t":10179},{"d":"2026-10-12","tl":7802,"n":3156,"t":9604},{"d":"2026-10-13","tl":8111,"n":4879,"t":11391},{"d":"2026-10-14","tl":8529,"n":3287,"t":10413},{"d":"2026-10-15","tl":11797,"n":5439,"t":15163},{"d":"2026-10-16","tl":5611,"n":2609,"t":7304},{"d":"2026-10-17","tl":3416,"n":1585,"t":4520},{"d":"2026-10-18","tl":8341,"n":4224,"t":10988},{"d":"2026-10-19","tl":13156,"n":5640,"t":16264},{"d":"2026-10-20","tl":7393,"n":4124,"t":10019},{"d":"2026-10-21","tl":6377,"n":2881,"t":8070},{"d":"2026-10-22","tl":11495,"n":4995,"t":14393},{"d":"2026-10-23","tl":7770,"n":3823,"t":10201},{"d":"2026-10-24","tl":4910,"n":2615,"t":6660},{"d":"2026-10-25","tl":8337,"n":4098,"t":10739},{"d":"2026-10-26","tl":9283,"n":4070,"t":11874},{"d":"2026-10-27","tl":7560,"n":4127,"t":10229},{"d":"2026-10-28","tl":7301,"n":3976,"t":9956},{"d":"2026-10-29","tl":5091,"n":2438,"t":6660},{"d":"2026-10-30","tl":5536,"n":1974,"t":6723},{"d":"2026-10-31","tl":6346,"n":3227,"t":8458},{"d":"2026-11-01","tl":5988,"n":3789,"t":8667},{"d":"2026-11-02","tl":5414,"n":2425,"t":6964},{"d":"2026-11-03","tl":21385,"n":6845,"t":24389},{"d":"2026-11-04","tl":27721,"n":11055,"t":33446},{"d":"2026-11-05","tl":16843,"n":7704,"t":21412},{"d":"2026-11-06","tl":14571,"n":6140,"t":18185},{"d":"2026-11-07","tl":18511,"n":8456,"t":23291},{"d":"2026-11-08","tl":12570,"n":5888,"t":16005},{"d":"2026-11-09","tl":18384,"n":6700,"t":21956},{"d":"2026-11-10","tl":11028,"n":4835,"t":14011},{"d":"2026-11-11","tl":7434,"n":3276,"t":9513},{"d":"2026-11-12","tl":14366,"n":8233,"t":19580},{"d":"2026-11-13","tl":7382,"n":3529,"t":9635},{"d":"2026-11-14","tl":9589,"n":4763,"t":12416},{"d":"2026-11-15","tl":10628,"n":3965,"t":12832},{"d":"2026-11-16","tl":10792,"n":4585,"t":13637},{"d":"2026-11-17","tl":6308,"n":2703,"t":8133},{"d":"2026-11-18","tl":4294,"n":3194,"t":6874},{"d":"2026-11-19","tl":9535,"n":6031,"t":13762},{"d":"2026-11-20","tl":3672,"n":1720,"t":4949},{"d":"2026-11-21","tl":5827,"n":2125,"t":7098},{"d":"2026-11-22","tl":12778,"n":4737,"t":15355},{"d":"2026-11-23","tl":10038,"n":5589,"t":13726},{"d":"2026-11-24","tl":5883,"n":3457,"t":8340},{"d":"2026-11-25","tl":6524,"n":5614,"t":10882},{"d":"2026-11-26","tl":10572,"n":4968,"t":13656},{"d":"2026-11-27","tl":5087,"n":2613,"t":6869},{"d":"2026-11-28","tl":1475,"n":920,"t":2214}],"weekly":[{"d":"2025-05-05","tl":50547,"n":23691,"t":63281},{"d":"2025-05-12","tl":55159,"n":27487,"t":69040},{"d":"2025-05-19","tl":42797,"n":25682,"t":57412},{"d":"2025-05-26","tl":46191,"n":27533,"t":61743},{"d":"2025-06-02","tl":71070,"n":42246,"t":94441},{"d":"2025-06-09","tl":65490,"n":35658,"t":84874},{"d":"2025-06-16","tl":87079,"n":47188,"t":112105},{"d":"2025-06-23","tl":92185,"n":57310,"t":122500},{"d":"2025-06-30","tl":56042,"n":33482,"t":75212},{"d":"2025-07-07","tl":79831,"n":34849,"t":96792},{"d":"2025-07-14","tl":74092,"n":36658,"t":91238},{"d":"2025-07-21","tl":52884,"n":27429,"t":66780},{"d":"2025-07-28","tl":55910,"n":29282,"t":71009},{"d":"2025-08-04","tl":43212,"n":23205,"t":55344},{"d":"2025-08-11","tl":42907,"n":24007,"t":55923},{"d":"2025-08-18","tl":47462,"n":25388,"t":60690},{"d":"2025-08-25","tl":50538,"n":23563,"t":62188},{"d":"2025-09-01","tl":54829,"n":28120,"t":69119},{"d":"2025-09-08","tl":79655,"n":33797,"t":96323},{"d":"2025-09-15","tl":55981,"n":29672,"t":70776},{"d":"2025-09-22","tl":66778,"n":30254,"t":80071},{"d":"2025-09-29","tl":56183,"n":27695,"t":70080},{"d":"2025-10-06","tl":50545,"n":25238,"t":63365},{"d":"2025-10-13","tl":47947,"n":20626,"t":58349},{"d":"2025-10-20","tl":39113,"n":18412,"t":48419},{"d":"2025-10-27","tl":49009,"n":20871,"t":58506},{"d":"2025-11-03","tl":66151,"n":28554,"t":78246},{"d":"2025-11-10","tl":49292,"n":22199,"t":58915},{"d":"2025-11-17","tl":58389,"n":24884,"t":68882},{"d":"2025-11-24","tl":53219,"n":24551,"t":64371},{"d":"2025-12-01","tl":45198,"n":22598,"t":55511},{"d":"2025-12-08","tl":37110,"n":18710,"t":46601},{"d":"2025-12-15","tl":30890,"n":19811,"t":42941},{"d":"2025-12-22","tl":42524,"n":16797,"t":50047},{"d":"2025-12-29","tl":61170,"n":21970,"t":70490},{"d":"2026-01-05","tl":66406,"n":29572,"t":80176},{"d":"2026-01-12","tl":75463,"n":28568,"t":89123},{"d":"2026-01-19","tl":72530,"n":27820,"t":83862},{"d":"2026-01-26","tl":63418,"n":27914,"t":75928},{"d":"2026-02-02","tl":48915,"n":20817,"t":58315},{"d":"2026-02-09","tl":31525,"n":16411,"t":40117},{"d":"2026-02-16","tl":33872,"n":17905,"t":43661},{"d":"2026-02-23","tl":58785,"n":25713,"t":71850},{"d":"2026-03-02","tl":57385,"n":24929,"t":69224},{"d":"2026-03-09","tl":44795,"n":21747,"t":55992},{"d":"2026-03-16","tl":61013,"n":26171,"t":72601},{"d":"2026-03-23","tl":45352,"n":20193,"t":55150},{"d":"2026-03-30","tl":77385,"n":31077,"t":90787},{"d":"2026-04-06","tl":87130,"n":39200,"t":105131},{"d":"2026-04-13","tl":72367,"n":30437,"t":85951},{"d":"2026-04-20","tl":73929,"n":30724,"t":87669},{"d":"2026-04-27","tl":56214,"n":25699,"t":68460},{"d":"2026-05-04","tl":54057,"n":24968,"t":65849},{"d":"2026-05-11","tl":45461,"n":20757,"t":54597},{"d":"2026-05-18","tl":56421,"n":26595,"t":69434},{"d":"2026-05-25","tl":52296,"n":25788,"t":64622},{"d":"2026-06-01","tl":41421,"n":18385,"t":50119},{"d":"2026-06-08","tl":71297,"n":29003,"t":84670},{"d":"2026-06-15","tl":59404,"n":24983,"t":70311},{"d":"2026-06-22","tl":54571,"n":25685,"t":66563},{"d":"2026-06-29","tl":52293,"n":24644,"t":63546},{"d":"2026-07-06","tl":42860,"n":19875,"t":52162},{"d":"2026-07-13","tl":36465,"n":20999,"t":47779},{"d":"2026-07-20","tl":38274,"n":18450,"t":47147},{"d":"2026-07-27","tl":41396,"n":19003,"t":50216},{"d":"2026-08-03","tl":38968,"n":18067,"t":47371},{"d":"2026-08-10","tl":38340,"n":19386,"t":48049},{"d":"2026-08-17","tl":30971,"n":16014,"t":38962},{"d":"2026-08-24","tl":42436,"n":20484,"t":51620},{"d":"2026-08-31","tl":47257,"n":23025,"t":58229},{"d":"2026-09-07","tl":33903,"n":16712,"t":42181},{"d":"2026-09-14","tl":51314,"n":22613,"t":61406},{"d":"2026-09-21","tl":36132,"n":17955,"t":44803},{"d":"2026-09-28","tl":30294,"n":14080,"t":36934},{"d":"2026-10-05","tl":35735,"n":18412,"t":44582},{"d":"2026-10-12","tl":32858,"n":16189,"t":40734},{"d":"2026-10-19","tl":35155,"n":17324,"t":43228},{"d":"2026-10-26","tl":28451,"n":15056,"t":36252},{"d":"2026-11-02","tl":70263,"n":31468,"t":83061},{"d":"2026-11-09","tl":45927,"n":22145,"t":56104},{"d":"2026-11-16","tl":33290,"n":16607,"t":41856}],"monthly":[{"d":"2025-06-01","tl":204951,"n":120915,"t":258473},{"d":"2025-07-01","tl":179742,"n":93566,"t":217458},{"d":"2025-08-01","tl":121958,"n":67038,"t":150219},{"d":"2025-09-01","tl":167608,"n":82129,"t":199440},{"d":"2025-10-01","tl":126268,"n":63513,"t":152262},{"d":"2025-11-01","tl":144676,"n":67712,"t":167938},{"d":"2025-12-01","tl":104873,"n":55431,"t":127253},{"d":"2026-01-01","tl":185413,"n":77348,"t":212950},{"d":"2026-02-01","tl":107461,"n":52747,"t":129668},{"d":"2026-03-01","tl":139930,"n":65069,"t":164699},{"d":"2026-04-01","tl":195102,"n":87863,"t":227159},{"d":"2026-05-01","tl":129949,"n":66337,"t":155890},{"d":"2026-06-01","tl":142219,"n":66954,"t":167026},{"d":"2026-07-01","tl":100462,"n":52271,"t":120999},{"d":"2026-08-01","tl":101296,"n":51986,"t":121094},{"d":"2026-09-01","tl":100251,"n":49686,"t":119338},{"d":"2026-10-01","tl":85179,"n":44495,"t":102506}]};
+
+  function parseDay(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  // Always carries the year (M/D/YY) -- axis labels for any chart whose slider can cross a year
+  // boundary, which is every chart except the year-over-year one (that one drops the year on
+  // purpose: year is the series, not an axis value). Simpler and more consistent than showing it
+  // only when the current window happens to span two years.
+  function fmtShort(s) { var d = parseDay(s); return (d.getMonth() + 1) + '/' + d.getDate() + '/' + String(d.getFullYear()).slice(-2); }
+  function fmtLong(s) {
+    var d = parseDay(s);
+    var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+  }
+  function fmtK(v) {
+    if (v >= 1000) { var k = (v / 1000).toFixed(1); if (k.slice(-2) === '.0') k = k.slice(0, -2); return k + 'K'; }
+    return String(v);
+  }
+  function rollingAvg(series, field, win) {
+    var out = new Array(series.length), q = [], sum = 0;
+    for (var i = 0; i < series.length; i++) {
+      q.push(series[i][field]);
+      sum += series[i][field];
+      if (q.length > win) sum -= q.shift();
+      out[i] = sum / q.length;
+    }
+    return out;
+  }
+  // DATA.daily is zero-filled all the way back to 2022, long before real collection started --
+  // rollingAvg()'s own shrinking window only resets at array index 0, so a naive
+  // rollingAvg(DATA.daily, ...) would still average a handful of real early days together with
+  // zero-padded pre-collection days in the same 7-day window, understating them (this showed up as
+  // a too-low value a few days into 2025's real coverage on the year-over-year chart, not just on
+  // the single partial first day fetch_daily_series() already drops). Computed once, over just the
+  // real-data suffix, with every pre-collection index left null so callers can tell "no data yet"
+  // apart from "a real, small value."
+  var DAILY_ROLLING = (function () {
+    var out = new Array(DATA.daily.length).fill(null);
+    var firstReal = DATA.daily.findIndex(function (p) { return p.t > 0; });
+    if (firstReal < 0) return out;
+    var avg = rollingAvg(DATA.daily.slice(firstReal), 't', 7);
+    for (var i = 0; i < avg.length; i++) out[firstReal + i] = avg[i];
+    return out;
+  })();
+  function nearestIndex(series, dateStr) {
+    var t = parseDay(dateStr).getTime(), best = 0, bestDiff = Infinity;
+    for (var i = 0; i < series.length; i++) {
+      var diff = Math.abs(parseDay(series[i].d).getTime() - t);
+      if (diff < bestDiff) { bestDiff = diff; best = i; }
+    }
+    return best;
+  }
+
+  var ddrCrosshair = {
+    id: 'ddrCrosshair',
+    afterDraw: function (chart) {
+      var active = chart.getActiveElements();
+      if (!active || !active.length) return;
+      var x = active[0].element.x;
+      var area = chart.chartArea;
+      var ctx = chart.ctx;
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(x, area.top);
+      ctx.lineTo(x, area.bottom);
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = 'rgba(82,97,110,0.4)';
+      ctx.stroke();
+      ctx.restore();
+    }
+  };
+
+  // Marks a specific date with a dashed vertical line + label (e.g. an election day).
+  // Config: chart.options.plugins.ddrEventMarkers = { dates: [...same length/order as the
+  // chart's data...], markers: [{date: 'YYYY-MM-DD', label: '...'}] }.
+  var ddrEventMarkers = {
+    id: 'ddrEventMarkers',
+    afterDraw: function (chart) {
+      var opts = chart.options.plugins && chart.options.plugins.ddrEventMarkers;
+      if (!opts || !opts.markers || !opts.markers.length) return;
+      var area = chart.chartArea, ctx = chart.ctx;
+      opts.markers.forEach(function (m) {
+        var idx = opts.dates.indexOf(m.date);
+        if (idx < 0) return;
+        var x = chart.scales.x.getPixelForValue(idx);
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(x, area.top);
+        ctx.lineTo(x, area.bottom);
+        ctx.lineWidth = 1;
+        ctx.strokeStyle = '#8a93a6';
+        ctx.setLineDash([4, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.font = "11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+        ctx.fillStyle = '#52616e';
+        // Measure the actual label before deciding alignment -- a fixed-px threshold (the old
+        // "x > area.right - 50") undershoots for longer labels like "2026 midterms", which still
+        // overflow past the right edge even though they're further than 50px from it.
+        var textWidth = ctx.measureText(m.label).width;
+        var nearRightEdge = x + textWidth + 5 > area.right;
+        ctx.textAlign = nearRightEdge ? 'right' : 'left';
+        ctx.fillText(m.label, nearRightEdge ? x - 5 : x + 5, area.top + 12);
+        ctx.restore();
+      });
+    }
+  };
+
+  // Click a point to pin its label; click it again to unpin; click empty space to clear every
+  // pinned label on that chart. Multiple points can be pinned at once. Config:
+  // chart.options.plugins.ddrPinnedLabels = { pins: [{datasetIndex, idx, date, value, color,
+  // swatch}, ...] } (idx is the point's position in the *currently rendered* data, recomputed by
+  // the controller every render since the slider can move the same pinned date to a different
+  // position). The date and value sit on their own line each, no colon between them -- two short
+  // lines read better than one long one when the label has to sit on top of a bar.
+  var ddrPinnedLabels = {
+    id: 'ddrPinnedLabels',
+    afterDraw: function (chart) {
+      var opts = chart.options.plugins && chart.options.plugins.ddrPinnedLabels;
+      if (!opts || !opts.pins || !opts.pins.length) return;
+      var ctx = chart.ctx;
+      ctx.save();
+      ctx.font = "11px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif";
+      var SWATCH = 8, PAD = 6, LINE_H = 14;
+      var boxes = [];
+      opts.pins.forEach(function (p) {
+        var meta = chart.getDatasetMeta(p.datasetIndex);
+        var el = meta && meta.data && meta.data[p.idx];
+        if (!el) return;
+        var swatchSpace = p.swatch ? SWATCH + 5 : 0;
+        var textW = Math.max(ctx.measureText(p.date).width, ctx.measureText(p.value).width);
+        var w = textW + PAD * 2 + swatchSpace, h = LINE_H * 2 + PAD;
+        boxes.push({ x: el.x - w / 2, y: el.y - h - 8, w: w, h: h, date: p.date, value: p.value, color: p.color, swatch: p.swatch, anchorX: el.x, anchorY: el.y });
+      });
+      // Nudge apart: later boxes (by x position) that overlap an earlier one move straight up
+      // until clear, rather than sitting on top of it.
+      boxes.sort(function (a, b) { return a.anchorX - b.anchorX; });
+      for (var i = 1; i < boxes.length; i++) {
+        for (var j = 0; j < i; j++) {
+          var a = boxes[j], b = boxes[i];
+          var overlapX = Math.abs((a.x + a.w / 2) - (b.x + b.w / 2)) < (a.w + b.w) / 2;
+          var overlapY = Math.abs(a.y - b.y) < Math.max(a.h, b.h);
+          if (overlapX && overlapY) b.y = a.y - a.h - 4;
+        }
+      }
+      boxes.forEach(function (box) {
+        ctx.beginPath();
+        ctx.moveTo(box.anchorX, box.anchorY);
+        ctx.lineTo(box.x + box.w / 2, box.y + box.h);
+        ctx.strokeStyle = 'rgba(82,97,110,0.5)';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(box.x, box.y, box.w, box.h);
+        ctx.strokeStyle = '#c3c8cf';
+        ctx.strokeRect(box.x, box.y, box.w, box.h);
+        var textX = box.x + PAD;
+        // Identity comes from a colored swatch beside the text, never from coloring the text
+        // itself (text stays neutral ink either way) -- only multi-series charts need a swatch.
+        if (box.swatch) {
+          ctx.fillStyle = box.color || '#1c2833';
+          ctx.fillRect(textX, box.y + box.h / 2 - SWATCH / 2, SWATCH, SWATCH);
+          textX += SWATCH + 5;
+        }
+        ctx.fillStyle = '#1c2833';
+        ctx.textBaseline = 'middle';
+        ctx.textAlign = 'left';
+        ctx.fillText(box.date, textX, box.y + PAD / 2 + LINE_H / 2);
+        ctx.fillText(box.value, textX, box.y + PAD / 2 + LINE_H + LINE_H / 2);
+      });
+      ctx.restore();
+    }
+  };
+
+  // Tracks which points are pinned for one chart, by (datasetIndex, date) rather than array
+  // position, since the slider/grain toggle reshuffles positions but a pinned date should stay
+  // pinned until the reader un-pins it.
+  function makePinTracker() {
+    var pins = [];
+    return {
+      toggle: function (datasetIndex, date) {
+        var i = pins.findIndex(function (p) { return p.datasetIndex === datasetIndex && p.date === date; });
+        if (i >= 0) pins.splice(i, 1); else pins.push({ datasetIndex: datasetIndex, date: date });
+      },
+      clear: function () { pins = []; },
+      get: function () { return pins; }
+    };
+  }
+
+  // Wires click-to-pin / click-empty-to-clear onto a chart's canvas. getChart returns the
+  // *current* Chart.js instance (it's rebuilt every render, so this is a function, not a value).
+  // dateAt(index) maps a clicked point's index back to its real date string.
+  function wireClickToPin(canvas, getChart, pinTracker, dateAt, rerender) {
+    canvas.addEventListener('click', function (evt) {
+      var chart = getChart();
+      var pts = chart.getElementsAtEventForMode(evt, 'nearest', { intersect: true }, true);
+      if (!pts.length) { pinTracker.clear(); rerender(); return; }
+      var p = pts[0];
+      pinTracker.toggle(p.datasetIndex, dateAt(p.index));
+      rerender();
+    });
+  }
+
+  // Shared across every date-based chart. YOY_EVENT_MARKERS below derives the month/day-only,
+  // year-qualified version of the same list for the year-over-year chart's axis.
+  var EVENT_MARKERS = [
+    { date: '2026-02-28', label: 'Iran war' },
+    { date: '2026-11-04', label: 'midterms' }
+  ];
+  var YOY_EVENT_MARKERS = EVENT_MARKERS.map(function (m) {
+    return { date: m.date.slice(5), label: m.date.slice(0, 4) + ' ' + m.label };
+  });
+
+  // Best practice for a date axis that can span more than one year (Datawrapper, Chandoo, the EU
+  // data-viz guide): don't repeat the year on every tick -- show the short month/day normally, and
+  // the year only once, as a second line, at the first visible tick and again wherever it changes.
+  // Chart.js renders an array returned from a tick callback as stacked lines, so no plugin needed.
+  function buildXTickLabels(view, maxTicks) {
+    var n = view.length;
+    var step = Math.max(1, Math.ceil(n / (maxTicks || 12)));
+    var labels = new Array(n).fill('');
+    var lastYear = null;
+    for (var i = 0; i < n; i += step) {
+      var dt = parseDay(view[i].d);
+      var short = (dt.getMonth() + 1) + '/' + dt.getDate();
+      var year = dt.getFullYear();
+      labels[i] = (lastYear === null || year !== lastYear) ? [short, String(year)] : short;
+      lastYear = year;
+    }
+    return labels;
+  }
+
+  function axisOptions(showLegend, view) {
+    var xTicks = { maxRotation: 0, font: { size: 10 } };
+    if (view) {
+      var xLabels = buildXTickLabels(view);
+      xTicks.autoSkip = false;
+      xTicks.callback = function (value, index) { return xLabels[index] !== undefined ? xLabels[index] : ''; };
+    } else {
+      xTicks.autoSkip = true;
+    }
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      // A small, fixed gap between the title/legend and the canvas -- NOT where headroom for an
+      // event-marker or pinned label comes from (that used to live here as a big top padding, but
+      // padding only pushes the whole plot down on the canvas; it doesn't change how close the
+      // tallest bar/point itself renders to the plot's own top edge, so a near-max value still
+      // crowded the marker text no matter how much padding sat above it -- it just also wasted
+      // space above the title/legend). Real headroom now comes from the y-axis's own `grace` below.
+      layout: { padding: { top: 8 } },
+      plugins: {
+        legend: { display: showLegend, position: 'top', align: 'end', labels: { boxWidth: 12, font: { size: 11 } } },
+        tooltip: { mode: 'index', intersect: false, callbacks: {
+          // Full precise number (never abbreviated, unlike an axis tick or a pinned label), but
+          // always a whole number -- a rolling average is a division result and leaks raw
+          // floating-point digits (16,668.142857...) if it isn't rounded before display.
+          label: function (ctx) {
+            var v = Math.round(ctx.parsed.y).toLocaleString();
+            return showLegend ? (ctx.dataset.label + ': ' + v) : v;
+          }
+        } }
+      },
+      scales: {
+        x: { grid: { display: false, drawTicks: false }, ticks: xTicks },
+        // `grace` extends the axis 15% past the tallest value instead of ending right at it --
+        // real headroom inside the plot's own coordinate space for an event-marker or pinned label
+        // to sit above the tallest bar/point without overlapping it.
+        y: { beginAtZero: true, grace: '15%', grid: { display: false }, ticks: { callback: fmtK, font: { size: 10 } } }
+      }
+    };
+  }
+
+  var GRAIN_LABEL = { day: 'Daily', week: 'Weekly', month: 'Monthly' };
+  var GRAIN_SERIES = { day: 'daily', week: 'weekly', month: 'monthly' };
+
+  function makeController(cfg) {
+    var canvas = document.getElementById(cfg.canvasId);
+    var startInput = document.getElementById(cfg.startId);
+    var endInput = document.getElementById(cfg.endId);
+    var fill = document.getElementById(cfg.fillId);
+    var dateStartEl = document.getElementById(cfg.dateStartId);
+    var dateEndEl = document.getElementById(cfg.dateEndId);
+    var buttons = document.querySelectorAll('#' + cfg.toggleId + ' button');
+    var tableToggle = document.getElementById(cfg.tableToggleId);
+    var tableWrap = document.getElementById(cfg.tableWrapId);
+    var tbody = document.getElementById(cfg.tbodyId);
+    var titleEl = cfg.titleId ? document.getElementById(cfg.titleId) : null;
+    var markersToggle = document.getElementById(cfg.markersToggleId);
+    var grain = 'day';
+    var chart = null;
+    var lastView = null;
+    var pinTracker = makePinTracker();
+
+    function series() { return DATA[GRAIN_SERIES[grain]]; }
+
+    function buildPins(view, w) {
+      var stored = pinTracker.get();
+      if (!stored.length) return [];
+      var dateToIdx = {};
+      view.forEach(function (p, i) { dateToIdx[p.d] = i; });
+      var rollingValues = cfg.kind === 'rollingArea' ? rollingValuesFor(view, w) : null;
+      var out = [];
+      stored.forEach(function (pin) {
+        var idx = dateToIdx[pin.date];
+        if (idx === undefined) return; // scrolled out of the current window
+        var value, color, swatch;
+        if (cfg.kind === 'bar') { value = view[idx].t; color = '#2a78d6'; swatch = false; }
+        else if (cfg.kind === 'rollingArea') { value = rollingValues[idx]; color = '#2a78d6'; swatch = false; }
+        else { value = pin.datasetIndex === 0 ? view[idx].tl : view[idx].n; color = pin.datasetIndex === 0 ? '#2a78d6' : '#008300'; swatch = true; }
+        out.push({ datasetIndex: pin.datasetIndex, idx: idx, date: fmtPinDate(view[idx].d), value: fmtK(Math.round(value)), color: color, swatch: swatch });
+      });
+      return out;
+    }
+
+    function updateTitle() {
+      if (titleEl && cfg.titleBase) titleEl.textContent = GRAIN_LABEL[grain] + ' ' + cfg.titleBase;
+    }
+
+    function setSliderBounds(a, b) {
+      var n = series().length;
+      startInput.min = 0; startInput.max = n - 1;
+      endInput.min = 0; endInput.max = n - 1;
+      startInput.value = a; endInput.value = b;
+      // The calendar picker's own min/max -- the full range of this grain's data, not just the
+      // currently selected window, so the reader can jump anywhere collection covers.
+      var first = series()[0], last = series()[n - 1];
+      if (first) { dateStartEl.min = first.d; dateEndEl.min = first.d; }
+      if (last) { dateStartEl.max = last.d; dateEndEl.max = last.d; }
+    }
+
+    function win() {
+      var n = series().length;
+      var a = Math.min(Number(startInput.value), Number(endInput.value));
+      var b = Math.max(Number(startInput.value), Number(endInput.value));
+      return [Math.max(0, a), Math.min(n - 1, b)];
+    }
+
+    function updateFill() {
+      var n = series().length - 1; if (n <= 0) n = 1;
+      var w = win();
+      fill.style.left = (w[0] / n * 100) + '%';
+      fill.style.right = (100 - w[1] / n * 100) + '%';
+    }
+
+    function labelFor(p) { return fmtShort(p.d); }
+
+    // Data-label date convention (World Bank data-viz style guide): short-form day is a numeric
+    // date; short-form month is just the month name/abbreviation plus year, since the day is
+    // meaningless at that resolution (every month row is nominally day 1).
+    function fmtPinDate(d) {
+      if (grain !== 'month') return fmtShort(d);
+      var dt = parseDay(d);
+      var MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return MONTHS[dt.getMonth()] + " '" + String(dt.getFullYear()).slice(-2);
+    }
+
+    function rollingValuesFor(view, w) {
+      if (grain === 'day') {
+        return DAILY_ROLLING.slice(w[0], w[1] + 1);
+      }
+      return view.map(function (p) { return p.t; });
+    }
+
+    function buildConfig(view, w) {
+      var markersOn = !markersToggle || markersToggle.checked;
+      var eventOpts = { dates: view.map(function (p) { return p.d; }), markers: markersOn ? (cfg.eventMarkers || []) : [] };
+      var pins = { pins: buildPins(view, w) };
+      if (cfg.kind === 'bar') {
+        var barOpts = axisOptions(false, view);
+        barOpts.plugins.ddrEventMarkers = eventOpts;
+        barOpts.plugins.ddrPinnedLabels = pins;
+        return { type: 'bar', data: { labels: view.map(labelFor), datasets: [
+          { label: 'Distinct respondents', data: view.map(function (p) { return p.t; }), backgroundColor: '#2a78d6', borderRadius: 2, maxBarThickness: 24 }
+        ] }, options: barOpts, plugins: [ddrEventMarkers, ddrPinnedLabels] };
+      }
+      if (cfg.kind === 'rollingArea') {
+        var values = rollingValuesFor(view, w);
+        var label = grain === 'day' ? '7-day rolling average' : 'Weekly total';
+        var rollOpts = axisOptions(false, view);
+        rollOpts.plugins.ddrEventMarkers = eventOpts;
+        rollOpts.plugins.ddrPinnedLabels = pins;
+        return { type: 'line', data: { labels: view.map(labelFor), datasets: [
+          { label: label, data: values, borderColor: '#2a78d6', backgroundColor: 'rgba(42,120,214,0.10)', fill: true, tension: 0.25, pointRadius: 0, pointHitRadius: 10, borderWidth: 1.5 }
+        ] }, options: rollOpts, plugins: [ddrCrosshair, ddrEventMarkers, ddrPinnedLabels] };
+      }
+      var splitOpts = axisOptions(true, view);
+      splitOpts.plugins.ddrEventMarkers = eventOpts;
+      splitOpts.plugins.ddrPinnedLabels = pins;
+      return { type: 'line', data: { labels: view.map(labelFor), datasets: [
+        { label: 'Top-level', data: view.map(function (p) { return p.tl; }), borderColor: '#2a78d6', backgroundColor: '#2a78d6', fill: false, tension: 0.15, pointRadius: 0, pointHitRadius: 10, borderWidth: 1.5 },
+        { label: 'Nested', data: view.map(function (p) { return p.n; }), borderColor: '#008300', backgroundColor: '#008300', fill: false, tension: 0.15, pointRadius: 0, pointHitRadius: 10, borderWidth: 1.5 }
+      ] }, options: splitOpts, plugins: [ddrCrosshair, ddrEventMarkers, ddrPinnedLabels] };
+    }
+
+    function renderTable(view, w) {
+      if (!tbody) return;
+      while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+      var rollingValues = cfg.kind === 'rollingArea' ? rollingValuesFor(view, w) : null;
+      view.forEach(function (p, i) {
+        var tr = document.createElement('tr');
+        var cells = [fmtLong(p.d)];
+        if (cfg.kind === 'bar') cells.push(p.t.toLocaleString());
+        else if (cfg.kind === 'rollingArea') cells.push(Math.round(rollingValues[i]).toLocaleString());
+        else { cells.push(p.tl.toLocaleString()); cells.push(p.n.toLocaleString()); }
+        cells.forEach(function (text) {
+          var td = document.createElement('td');
+          td.textContent = text;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    function render() {
+      var w = win();
+      var view = series().slice(w[0], w[1] + 1);
+      lastView = view;
+      if (chart) chart.destroy();
+      chart = new Chart(canvas.getContext('2d'), buildConfig(view, w));
+      updateFill();
+      renderTable(view, w);
+      updateTitle();
+      var first = view[0], last = view[view.length - 1];
+      if (first) dateStartEl.value = first.d;
+      if (last) dateEndEl.value = last.d;
+    }
+
+    function switchGrain(newGrain) {
+      if (newGrain === grain) return;
+      var w = win();
+      var oldSeries = series();
+      var startDate = oldSeries[w[0]].d, endDate = oldSeries[w[1]].d;
+      grain = newGrain;
+      var newSeries = series();
+      var a = nearestIndex(newSeries, startDate), b = nearestIndex(newSeries, endDate);
+      setSliderBounds(Math.min(a, b), Math.max(a, b));
+      render();
+    }
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        buttons.forEach(function (b) { b.setAttribute('aria-checked', 'false'); });
+        btn.setAttribute('aria-checked', 'true');
+        switchGrain(btn.getAttribute('data-grain'));
+      });
+    });
+    startInput.addEventListener('input', render);
+    endInput.addEventListener('input', render);
+    if (tableToggle && tableWrap) {
+      tableToggle.addEventListener('click', function () {
+        var showing = !tableWrap.hidden;
+        tableWrap.hidden = showing;
+        tableToggle.textContent = showing ? 'View as table' : 'Hide table';
+      });
+    }
+    wireClickToPin(canvas, function () { return chart; }, pinTracker, function (idx) { return lastView[idx].d; }, render);
+    if (markersToggle) markersToggle.addEventListener('change', render);
+    // Click the date text to pick a date from the browser's own calendar instead of dragging --
+    // moves the matching slider handle to the nearest available point and re-renders.
+    dateStartEl.addEventListener('change', function () {
+      if (!dateStartEl.value) return;
+      startInput.value = nearestIndex(series(), dateStartEl.value);
+      render();
+    });
+    dateEndEl.addEventListener('change', function () {
+      if (!dateEndEl.value) return;
+      endInput.value = nearestIndex(series(), dateEndEl.value);
+      render();
+    });
+
+    var n = series().length;
+    setSliderBounds(Math.max(0, n - cfg.defaultDailyPoints), n - 1);
+    render();
+  }
+
+  // One line per calendar year, x-axis positioned by day-of-year (month/day only, year dropped) so
+  // every year's line sits on the same axis and the slider narrows "this time of year" across all
+  // of them at once, not one year's absolute date range.
+  function monthDayTemplate() {
+    var days = [];
+    for (var m = 0; m < 12; m++) {
+      var daysInMonth = new Date(2000, m + 1, 0).getDate(); // 2000 is a leap year, so Feb has 29
+      for (var d = 1; d <= daysInMonth; d++) {
+        days.push(String(m + 1).padStart(2, '0') + '-' + String(d).padStart(2, '0'));
+      }
+    }
+    return days;
+  }
+
+  var YOY_TITLE = {
+    day: 'Active Users — Rolling 7-day Average by Year',
+    week: 'Active Users — Weekly Total by Year',
+    month: 'Active Users — Monthly Total by Year'
+  };
+
+  function makeYearOverlayController(cfg) {
+    var canvas = document.getElementById(cfg.canvasId);
+    var startInput = document.getElementById(cfg.startId);
+    var endInput = document.getElementById(cfg.endId);
+    var fill = document.getElementById(cfg.fillId);
+    var dateStartEl = document.getElementById(cfg.dateStartId);
+    var dateEndEl = document.getElementById(cfg.dateEndId);
+    var buttons = document.querySelectorAll('#' + cfg.toggleId + ' button');
+    var tableToggle = document.getElementById(cfg.tableToggleId);
+    var tableWrap = document.getElementById(cfg.tableWrapId);
+    var tbody = document.getElementById(cfg.tbodyId);
+    var titleEl = document.getElementById(cfg.titleId);
+    var markersToggle = document.getElementById(cfg.markersToggleId);
+    var chart = null;
+    var grain = 'day';
+    var lastSlots = null;
+    var pinTracker = makePinTracker();
+
+    var MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    var template = monthDayTemplate();
+    var axisLabels = template.map(function (md) {
+      return md.slice(3) === '01' ? MONTH_NAMES[parseInt(md.slice(0, 2), 10) - 1] : '';
+    });
+    var palette = ['#2a78d6', '#eb6834', '#1baf7a', '#eda100'];
+
+    function fmtMonthDay(md) {
+      return MONTH_NAMES[parseInt(md.slice(0, 2), 10) - 1] + ' ' + parseInt(md.slice(3), 10);
+    }
+
+    // Day grain reads DAILY_ROLLING (the pre-trimmed rolling average -- see its own comment), which
+    // is null before real data starts. Week/month grain read weekly_respondent_agg/monthly_respondent_agg
+    // directly (their own totals, no further averaging); those tables only ever have rows once
+    // collection was real, so there's no equivalent zero-fill to gap out.
+    function computeByYear() {
+      var source, valueOf, gateOnFirstReal;
+      if (grain === 'day') {
+        source = DATA.daily;
+        valueOf = function (i) { return DAILY_ROLLING[i]; };
+        gateOnFirstReal = true;
+      } else {
+        source = grain === 'week' ? DATA.weekly : DATA.monthly;
+        valueOf = function (i) { return source[i].t; };
+        gateOnFirstReal = false;
+      }
+      var firstRealDate = null;
+      if (gateOnFirstReal) {
+        var firstReal = source.findIndex(function (p) { return p.t > 0; });
+        firstRealDate = firstReal >= 0 ? source[firstReal].d : null;
+      }
+      var byYear = {};
+      source.forEach(function (p, i) {
+        if (firstRealDate && p.d < firstRealDate) return;
+        var year = p.d.slice(0, 4), md = p.d.slice(5);
+        if (!byYear[year]) byYear[year] = {};
+        byYear[year][md] = valueOf(i);
+      });
+      var years = Object.keys(byYear).filter(function (year) {
+        return Object.keys(byYear[year]).some(function (md) { return byYear[year][md] > 0; });
+      }).sort();
+      return { byYear: byYear, years: years };
+    }
+
+    function win() {
+      var n = template.length;
+      var a = Math.min(Number(startInput.value), Number(endInput.value));
+      var b = Math.max(Number(startInput.value), Number(endInput.value));
+      return [Math.max(0, a), Math.min(n - 1, b)];
+    }
+
+    function updateFill() {
+      var n = template.length - 1;
+      var w = win();
+      fill.style.left = (w[0] / n * 100) + '%';
+      fill.style.right = (100 - w[1] / n * 100) + '%';
+    }
+
+    function renderTable(slots, byYear, years) {
+      if (!tbody) return;
+      while (tbody.firstChild) tbody.removeChild(tbody.firstChild);
+      slots.forEach(function (md) {
+        var tr = document.createElement('tr');
+        var dateTd = document.createElement('td');
+        dateTd.textContent = fmtMonthDay(md);
+        tr.appendChild(dateTd);
+        years.forEach(function (year) {
+          var td = document.createElement('td');
+          var v = byYear[year][md];
+          td.textContent = v === undefined ? '—' : Math.round(v).toLocaleString();
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+
+    // Month grain's "date" is always the 1st (e.g. "11-01") -- the day is meaningless there, so
+    // drop it and show just the month, same convention as makeController's fmtPinDate.
+    function fmtPinMonthDay(md) {
+      if (grain === 'month') return MONTH_NAMES[parseInt(md.slice(0, 2), 10) - 1];
+      return fmtMonthDay(md);
+    }
+
+    function buildPins(slots, byYear, years) {
+      var stored = pinTracker.get();
+      if (!stored.length) return [];
+      var mdToIdx = {};
+      slots.forEach(function (md, i) { mdToIdx[md] = i; });
+      var out = [];
+      stored.forEach(function (pin) {
+        var idx = mdToIdx[pin.date];
+        var year = years[pin.datasetIndex];
+        if (idx === undefined || year === undefined) return;
+        var value = byYear[year][pin.date];
+        if (value === undefined) return;
+        out.push({
+          datasetIndex: pin.datasetIndex, idx: idx,
+          date: fmtPinMonthDay(pin.date) + " '" + year.slice(2), value: fmtK(Math.round(value)),
+          color: palette[pin.datasetIndex % palette.length], swatch: true
+        });
+      });
+      return out;
+    }
+
+    function render() {
+      var computed = computeByYear(), byYear = computed.byYear, years = computed.years;
+      var w = win();
+      var slots = template.slice(w[0], w[1] + 1);
+      lastSlots = slots;
+      var labels = axisLabels.slice(w[0], w[1] + 1);
+      var spanGaps = grain !== 'day';
+      var datasets = years.map(function (year, i) {
+        return {
+          label: year,
+          data: slots.map(function (md) { var v = byYear[year][md]; return v === undefined ? null : v; }),
+          borderColor: palette[i % palette.length], backgroundColor: palette[i % palette.length],
+          fill: false, tension: 0.15, pointRadius: 0, pointHitRadius: 10, borderWidth: 1.5, spanGaps: spanGaps
+        };
+      });
+      var opts = axisOptions(true);
+      // This chart builds its own sparse label array (month name at the 1st of each month, blank
+      // elsewhere) instead of going through buildXTickLabels, but it still needs autoSkip off --
+      // otherwise Chart.js's width-based skip samples the category array on its own even spacing
+      // and lands mostly on the blank entries, dropping most month names (what was reported as
+      // "the axis has largely disappeared").
+      opts.scales.x.ticks.autoSkip = false;
+      opts.plugins.tooltip.callbacks.title = function (items) {
+        return items.length ? fmtMonthDay(slots[items[0].dataIndex]) : '';
+      };
+      var markersOn = !markersToggle || markersToggle.checked;
+      opts.plugins.ddrEventMarkers = { dates: slots, markers: markersOn ? YOY_EVENT_MARKERS : [] };
+      opts.plugins.ddrPinnedLabels = { pins: buildPins(slots, byYear, years) };
+      if (chart) chart.destroy();
+      chart = new Chart(canvas.getContext('2d'), { type: 'line', data: { labels: labels, datasets: datasets }, options: opts, plugins: [ddrCrosshair, ddrEventMarkers, ddrPinnedLabels] });
+      updateFill();
+      renderTable(slots, byYear, years);
+      if (titleEl) titleEl.textContent = YOY_TITLE[grain];
+      dateStartEl.value = slots[0];
+      dateEndEl.value = slots[slots.length - 1];
+    }
+
+    buttons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        buttons.forEach(function (b) { b.setAttribute('aria-checked', 'false'); });
+        btn.setAttribute('aria-checked', 'true');
+        grain = btn.getAttribute('data-grain');
+        render();
+      });
+    });
+
+    startInput.min = 0; startInput.max = template.length - 1; startInput.value = 0;
+    endInput.min = 0; endInput.max = template.length - 1; endInput.value = template.length - 1;
+    // This chart's slider picks a day-of-year window, not an absolute date, so there's no real year
+    // to back a native <input type="date"> -- a plain <select> of all 366 day-of-year options (no
+    // year anywhere, nothing to discard) picks the same way without the fake-year popup that'd come
+    // with it.
+    [dateStartEl, dateEndEl].forEach(function (sel) {
+      template.forEach(function (md) {
+        var opt = document.createElement('option');
+        opt.value = md;
+        opt.textContent = fmtMonthDay(md);
+        sel.appendChild(opt);
+      });
+    });
+    startInput.addEventListener('input', render);
+    endInput.addEventListener('input', render);
+    dateStartEl.addEventListener('change', function () {
+      var idx = template.indexOf(dateStartEl.value);
+      if (idx >= 0) startInput.value = idx;
+      render();
+    });
+    dateEndEl.addEventListener('change', function () {
+      var idx = template.indexOf(dateEndEl.value);
+      if (idx >= 0) endInput.value = idx;
+      render();
+    });
+    if (tableToggle && tableWrap) {
+      tableToggle.addEventListener('click', function () {
+        var showing = !tableWrap.hidden;
+        tableWrap.hidden = showing;
+        tableToggle.textContent = showing ? 'View as table' : 'Hide table';
+      });
+    }
+    wireClickToPin(canvas, function () { return chart; }, pinTracker, function (idx) { return lastSlots[idx]; }, render);
+    if (markersToggle) markersToggle.addEventListener('change', render);
+    render();
+  }
+
+  makeController({ canvasId: 'ddr-canvas-dau', startId: 'ddr-start-dau', endId: 'ddr-end-dau', fillId: 'ddr-fill-dau', dateStartId: 'ddr-date-start-dau', dateEndId: 'ddr-date-end-dau', toggleId: 'ddr-toggle-dau', tableToggleId: 'ddr-table-toggle-dau', tableWrapId: 'ddr-table-wrap-dau', tbodyId: 'ddr-tbody-dau', titleId: 'ddr-title-dau', titleBase: 'Active Users', markersToggleId: 'ddr-markers-dau', kind: 'bar', defaultDailyPoints: 60, eventMarkers: EVENT_MARKERS });
+  makeController({ canvasId: 'ddr-canvas-roll', startId: 'ddr-start-roll', endId: 'ddr-end-roll', fillId: 'ddr-fill-roll', dateStartId: 'ddr-date-start-roll', dateEndId: 'ddr-date-end-roll', toggleId: 'ddr-toggle-roll', tableToggleId: 'ddr-table-toggle-roll', tableWrapId: 'ddr-table-wrap-roll', tbodyId: 'ddr-tbody-roll', markersToggleId: 'ddr-markers-roll', kind: 'rollingArea', defaultDailyPoints: 180, eventMarkers: EVENT_MARKERS });
+  makeController({ canvasId: 'ddr-canvas-split', startId: 'ddr-start-split', endId: 'ddr-end-split', fillId: 'ddr-fill-split', dateStartId: 'ddr-date-start-split', dateEndId: 'ddr-date-end-split', toggleId: 'ddr-toggle-split', tableToggleId: 'ddr-table-toggle-split', tableWrapId: 'ddr-table-wrap-split', tbodyId: 'ddr-tbody-split', markersToggleId: 'ddr-markers-split', kind: 'splitLines', defaultDailyPoints: 60, eventMarkers: EVENT_MARKERS });
+  makeYearOverlayController({ canvasId: 'ddr-canvas-yoy', startId: 'ddr-start-yoy', endId: 'ddr-end-yoy', fillId: 'ddr-fill-yoy', dateStartId: 'ddr-date-start-yoy', dateEndId: 'ddr-date-end-yoy', toggleId: 'ddr-toggle-yoy', tableToggleId: 'ddr-table-toggle-yoy', tableWrapId: 'ddr-table-wrap-yoy', tbodyId: 'ddr-tbody-yoy', titleId: 'ddr-title-yoy', markersToggleId: 'ddr-markers-yoy' });
+})();
+</script>
+</body>
+</html>
