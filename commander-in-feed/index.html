@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commander in Feed</title>
+<meta name="description" content="A nonpartisan record of U.S. government posts on Truth Social and X, in one timeline.">
+<link rel="icon" href="site-icon.svg">
+<link rel="stylesheet" href="site.css?v=22">
+<link rel="stylesheet" href="news.css">
+</head>
+<body data-mode="condensed">
+<a class="skip" href="#feed">Skip to posts</a>
+
+<header class="mast">
+  <div class="wrap mast-inner">
+    <a class="brand" href="./">
+      <img src="site-icon.svg" alt="" width="100" height="100">
+      <span>
+        <span class="brand-name">Commander in Feed</span>
+        <span class="brand-tag">Government accounts, one timeline</span>
+      </span>
+    </a>
+    <nav class="views" aria-label="Views">
+      <a href="#/" data-view="feed" aria-current="page">Feed</a>
+      <a href="#/timeline" data-view="spine">Timeline</a>
+      <a href="#/trends" data-view="trends">Trends</a>
+      <a href="#/news" data-view="news">News</a>
+    </nav>
+  </div>
+</header>
+
+<h1 class="sr">Commander in Feed</h1>
+
+<div class="intro">
+  <div class="wrap">
+    <p class="sub">A nonpartisan record of U.S. government messaging on Truth Social and X (Twitter). See what they're emphasizing, follow the president's Truth Social feed, and check whether a post going around is real.</p>
+  </div>
+</div>
+
+<div class="toolbar">
+  <div class="wrap">
+    <div class="bar">
+      <div class="searchbox" role="search">
+        <label class="sr" for="q">Search posts</label>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="M13 13l5 5"/></svg>
+        <input id="q" type="search" placeholder="Search posts" autocomplete="off" enterkeyhint="search">
+        <button type="button" class="search-clear" id="q-clear" hidden aria-label="Clear search"><span aria-hidden="true">×</span></button>
+      </div>
+
+      <span class="bar-break phone-break" aria-hidden="true"></span>
+      <div class="menu" id="menu-topic">
+        <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-topic-panel">
+          <span class="menu-label">Topic</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+        </button>
+        <div class="menu-panel" id="menu-topic-panel" role="group" aria-label="Topics" hidden>
+          <div class="opt-list" id="topic-list"></div>
+          <button type="button" class="menu-clear" id="topic-clear" hidden>Clear topics</button>
+        </div>
+      </div>
+
+      <div class="menu" id="menu-engage">
+        <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-engage-panel">
+          <span class="menu-label">Engagement</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+        </button>
+        <div class="menu-panel" id="menu-engage-panel" hidden>
+          <fieldset class="opt-group">
+            <legend>Most engaged</legend>
+            <label class="opt"><input type="radio" name="engage" value="0" checked><span>All posts</span></label>
+            <label class="opt"><input type="radio" name="engage" value="0.75"><span>Top 25%</span></label>
+            <label class="opt"><input type="radio" name="engage" value="0.9"><span>Top 10%</span></label>
+            <p class="menu-note">Likes plus replies, ranked within each platform.</p>
+          </fieldset>
+          <div class="opt-group">
+            <label class="opt-title" for="ratio">Reply-heavy posts</label>
+            <div class="ratio-row">
+              <span>At least</span>
+              <input type="number" id="ratio" min="0" step="0.5" inputmode="decimal" placeholder="any" aria-describedby="ratio-note">
+              <span>replies per 10 likes</span>
+            </div>
+            <p class="menu-note" id="ratio-note"></p>
+          </div>
+        </div>
+      </div>
+
+      <div class="menu" id="menu-dates">
+        <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-dates-panel">
+          <span class="menu-label">Dates</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+        </button>
+        <div class="menu-panel" id="menu-dates-panel" hidden>
+          <fieldset class="opt-group">
+            <legend>Date range</legend>
+            <label class="opt"><input type="radio" name="dates" value="3"><span>Last 3 days</span></label>
+            <label class="opt"><input type="radio" name="dates" value="7"><span>Last 7 days</span></label>
+            <label class="opt"><input type="radio" name="dates" value="14" checked><span>Last 14 days</span></label>
+            <label class="opt"><input type="radio" name="dates" value="custom"><span>Custom range</span></label>
+            <p class="menu-note" id="range-readout"></p>
+            <div class="custom-dates" id="custom-dates" hidden>
+              <label class="date-field">From <input id="from" type="date" autocomplete="off"></label>
+              <label class="date-field">To <input id="to" type="date" autocomplete="off"></label>
+            </div>
+            <p class="range-error" id="range-error" hidden>The start date is after the end date.</p>
+          </fieldset>
+        </div>
+      </div>
+
+      <div class="menu" id="menu-news">
+        <button type="button" class="menu-btn" aria-expanded="false" aria-controls="menu-news-panel">
+          <span class="menu-label">News</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 8 5 5 5-5"/></svg>
+        </button>
+        <div class="menu-panel" id="menu-news-panel" hidden>
+          <fieldset class="opt-group">
+            <legend class="sr">News</legend>
+            <label class="opt"><input type="checkbox" id="news-show" checked><span>Show news events</span></label>
+            
+            <label class="opt"><input type="checkbox" id="news-related"><span>Include related posts</span></label>
+          </fieldset>
+          <fieldset class="opt-group">
+            <legend>How much news</legend>
+            <label class="opt"><input type="radio" name="news-level" value="1"><span>Top stories</span></label>
+            <label class="opt"><input type="radio" name="news-level" value="2"><span>More</span></label>
+            <label class="opt"><input type="radio" name="news-level" value="3" checked><span>All</span></label>
+            <p class="menu-note">Stand-in levels: how many outlets Wikipedia cites.</p>
+          </fieldset>
+        </div>
+      </div>
+
+      <button type="button" class="clear-all" id="clear-all" hidden>Clear<span class="sr"> filters</span></button>
+      <span class="bar-break" aria-hidden="true"></span>
+
+      <div class="scope">
+      <fieldset class="networks">
+        <legend class="sr">Social network</legend>
+        <label><input type="radio" name="network" value="" checked><span>All</span></label>
+        <label><input type="radio" name="network" value="X"><span><span class="plat-slot" data-platform="X"></span>X</span></label>
+        <label><input type="radio" name="network" value="Truth Social"><span><span class="plat-slot" data-platform="Truth Social"></span>Truth Social</span></label>
+      </fieldset>
+      <fieldset class="accounts">
+        <legend class="sr">Accounts shown</legend>
+        <label class="acct-chip">
+          <input type="checkbox" data-account="realDonaldTrump" checked>
+          <span class="av av-sm" data-handle="realDonaldTrump" data-platform="Truth Social"></span>
+          <span class="acct-name"><span class="full">Donald J. Trump</span><span class="short">Trump</span></span>
+        </label>
+        <label class="acct-chip">
+          <input type="checkbox" data-account="WhiteHouse" checked>
+          <span class="av av-sm" data-handle="WhiteHouse" data-platform="X"></span>
+          <span class="acct-name"><span class="full">The White House</span><span class="short">White House</span></span>
+        </label>
+        <label class="acct-chip">
+          <input type="checkbox" data-account="RapidResponse47" checked>
+          <span class="av av-sm" data-handle="RapidResponse47" data-platform="X"></span>
+          <span class="acct-name"><span class="full">Rapid Response 47</span><span class="short">Rapid Response</span></span>
+        </label>
+      </fieldset>
+      </div>
+    </div>
+    <p class="updated" id="updated"></p>
+  </div>
+</div>
+
+<main class="stage wrap">
+  <div class="results-head">
+    <span class="lane-top left" aria-hidden="true"><span class="plat-slot" data-platform="X"></span>X (Twitter)</span>
+    <p class="tally" id="tally" role="status"></p>
+    <span class="lane-top right" aria-hidden="true"><span class="plat-slot" data-platform="Truth Social"></span>Truth Social</span>
+    <div class="density" id="density-row" role="group" aria-label="Post detail">
+      <button type="button" data-mode="merged" aria-pressed="false">Full</button>
+      <button type="button" data-density="pair" aria-pressed="true">Compact</button>
+      <button type="button" data-density="line" aria-pressed="false">Titles</button>
+    </div>
+  </div>
+  <div id="feed" tabindex="-1"></div>
+  <div id="more" class="more" hidden>
+    <button type="button" id="more-btn">Show older posts</button>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <p>Likes, replies and reposts are the numbers each platform reported when the post was last checked, so they trail the live count. Open a post to see when its numbers were recorded.</p>
+    <p>A like on X and a like on Truth Social are not the same measure. Short titles are written by AI to describe each post; open a post to read the original.</p>
+  </div>
+</footer>
+
+<script src="feed-app.js"></script>
+<script src="ui.js?v=20"></script>
+<script>window.NEWS_VARIANT="stream";</script>
+<script>window.NEWS_HIDE_DAILY=true;</script>
+<script src="news-data.js"></script>
+<script src="news.js"></script>
+</body>
+</html>
