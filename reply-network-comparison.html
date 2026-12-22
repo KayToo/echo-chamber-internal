@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap">
+<title>Reply Network Comparison: Three Truth Social Posts</title>
+<style>
+  body { font-family: Inter, system-ui, "Segoe UI", sans-serif; background:#f4f6f7; color:#1c2126; margin:0; padding:28px 24px 64px; line-height:1.5; font-size:14.5px; }
+  main { max-width:1180px; margin:0 auto; }
+  section { background:#fff; border:1px solid #d5dde3; border-radius:8px; box-shadow:0 1px 3px rgba(44,62,80,.08); padding:14px 28px 18px; margin-bottom:14px; }
+  .report-head { position:relative; background:#fff; border:1px solid #d5dde3; border-radius:8px; box-shadow:0 1px 3px rgba(44,62,80,.08); padding:28px 32px 22px; margin-bottom:22px; }
+  .title-row { display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 8px; padding-bottom:12px; border-bottom:3px solid #3498db; }
+  h1 { font-size:28px; font-weight:650; color:#2c3e50; margin:0; } .report-head h1 { align-self:flex-end; line-height:1.05; }
+  .report-mark { width:48px; height:48px; flex:none; border-radius:10px; }
+  .draft { position:absolute; top:14px; right:16px; margin:0; color:#922b21; font-size:13px; font-weight:700; letter-spacing:.06em; }
+  .report-head .when { margin:14px 0 6px; font-size:14px; }
+  .volume { display:flex; flex-wrap:wrap; gap:10px 38px; background:#f7fafc; border:1px solid #e5eaee; border-radius:6px; padding:14px 18px; margin:8px 0 4px; }
+  .volume b { display:block; font-size:22px; font-weight:650; line-height:1.2; color:#1c2833; } .volume span { font-size:12.5px; color:#58626c; }
+  h2 { font-size:18px; margin:6px 0 8px; } h3 { font-size:14.5px; margin:16px 0 6px; }
+  p { margin:4px 0; max-width:80ch; } ul { margin:4px 0; padding-left:20px; max-width:90ch; } li { margin:6px 0; }
+  .sub { color:#58626c; font-size:13px; }
+  .cats { display:grid; grid-template-columns:1fr; gap:0; } .cat p.sub { max-width:80ch; } .cat td:first-child { white-space:nowrap; }
+  .wrap { overflow-x:auto; } table { border-collapse:collapse; width:auto; max-width:100%; font-size:13px; margin:8px 0; }
+  th, td { text-align:left; vertical-align:top; padding:6px 10px; border-bottom:1px solid #e3e7ea; } th { background:#f4f6f7; }
+  td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .sw { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; } .handle { color:#58626c; font-size:12px; }
+  .chartwrap { position:relative; max-width:900px; } canvas { display:block; width:100%; }
+  .tip { position:absolute; background:#fff; border:1px solid #c9d0d6; box-shadow:0 2px 8px rgba(44,62,80,.18); font-size:12.5px; padding:7px 10px; border-radius:6px; pointer-events:none; white-space:nowrap; z-index:5; }
+  .tip .gt { display:grid; grid-template-columns:1fr auto auto; gap:1px 16px; } .tip .gt > span:not(.nm) { text-align:right; } .tip .hd { color:#58626c; font-size:11.5px; }
+  .key { display:flex; gap:18px; flex-wrap:wrap; font-size:13px; margin:6px 0 8px; }
+  h4 { font-size:16.8px; margin:16px 0 8px; }
+  details.ref { background:#fbfcfc; box-shadow:none; } details.ref summary { cursor:pointer; font-size:15px; color:#58626c; }
+  pre { font-size:11.5px; overflow:auto; max-height:460px; background:#f4f6f7; padding:10px; }
+</style></head><body><main>
+<header class="report-head"><p class="draft">DRAFT</p>
+  <div class="title-row"><h1>Reply Network Comparison: Three Truth Social Posts</h1><img class="report-mark" src="data:image/png;base64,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" width="48" height="48" alt="Truth Social"></div>
+  <p class="sub when">Three posts by @realDonaldTrump, Nov 21 to Dec 17, 2026. Replies within 72 hours of each post. Counts and shares only: no network maps and no reply text.</p>
+  <div class="volume"><div><b>37,585</b><span>Replies, all three</span></div><div><b>17,553</b><span>Distinct accounts</span></div><div><b>171</b><span>In all three threads</span></div><div><b>9</b><span>Hubs in 2 or more threads</span></div></div>
+</header>
+
+<section><h2>The posts side by side</h2>
+<p class="sub">Each column is one post's reply network, built from the replies posted within 72 hours of it. Shares are of that post's own replies or accounts. Network measures are defined as in each report's Network structure section.</p>
+<div class='cats'><div class='cat'><h3>The posts</h3><div class='wrap'><table><tr><th>Measure</th><th class='num'><span class='sw' style='background:#0072B2'></span>TrumpCare cards</th><th class='num'><span class='sw' style='background:#D55E00'></span>Shutdown troop threat</th><th class='num'><span class='sw' style='background:#7b4fd6'></span>Epstein Bill veto</th></tr><tr><td>Posted</td><td class='num'>Nov 21 3:13 PM EST</td><td class='num'>Dec 7 1:23 PM EST</td><td class='num'>Dec 17 10:03 AM EST</td></tr><tr><td>Likes on the post</td><td class='num'>6,001</td><td class='num'>42,797</td><td class='num'>35,941</td></tr><tr><td>Replies shown on Truth Social</td><td class='num'>1,690</td><td class='num'>6,263</td><td class='num'>10,912</td></tr><tr><td>Replies per 10 likes</td><td class='num'>2.82</td><td class='num'>1.46</td><td class='num'>3.04</td></tr></table></div></div><div class='cat'><h3>Volume and participation</h3><div class='wrap'><table><tr><th>Measure</th><th class='num'><span class='sw' style='background:#0072B2'></span>TrumpCare cards</th><th class='num'><span class='sw' style='background:#D55E00'></span>Shutdown troop threat</th><th class='num'><span class='sw' style='background:#7b4fd6'></span>Epstein Bill veto</th></tr><tr><td>Replies in the 72-hour window</td><td class='num'>3,360</td><td class='num'>11,016</td><td class='num'>23,209</td></tr><tr><td>Direct replies (to the post)</td><td class='num'>1,682</td><td class='num'>6,224</td><td class='num'>10,854</td></tr><tr><td>Nested replies (to another reply)</td><td class='num'>1,678</td><td class='num'>4,792</td><td class='num'>12,355</td></tr><tr><td>Distinct accounts</td><td class='num'>2,029</td><td class='num'>7,245</td><td class='num'>10,501</td></tr><tr><td>Replies per account</td><td class='num'>1.66</td><td class='num'>1.52</td><td class='num'>2.21</td></tr><tr><td>Accounts that replied once</td><td class='num'>80%</td><td class='num'>80%</td><td class='num'>68%</td></tr><tr><td>Replies from the busiest 1% of accounts</td><td class='num'>15%</td><td class='num'>11%</td><td class='num'>18%</td></tr></table></div></div><div class='cat'><h3>Timing</h3><div class='wrap'><table><tr><th>Measure</th><th class='num'><span class='sw' style='background:#0072B2'></span>TrumpCare cards</th><th class='num'><span class='sw' style='background:#D55E00'></span>Shutdown troop threat</th><th class='num'><span class='sw' style='background:#7b4fd6'></span>Epstein Bill veto</th></tr><tr><td>Replies within 1 hour</td><td class='num'>14%</td><td class='num'>27%</td><td class='num'>16%</td></tr><tr><td>Replies within 6 hours</td><td class='num'>50%</td><td class='num'>65%</td><td class='num'>56%</td></tr><tr><td>Replies within 24 hours</td><td class='num'>84%</td><td class='num'>91%</td><td class='num'>88%</td></tr><tr><td>Median time to answer another replier (minutes)</td><td class='num'>186</td><td class='num'>159</td><td class='num'>114</td></tr></table></div></div><div class='cat'><h3>Conversation</h3><div class='wrap'><table><tr><th>Measure</th><th class='num'><span class='sw' style='background:#0072B2'></span>TrumpCare cards</th><th class='num'><span class='sw' style='background:#D55E00'></span>Shutdown troop threat</th><th class='num'><span class='sw' style='background:#7b4fd6'></span>Epstein Bill veto</th></tr><tr><td>Replies that answer another replier</td><td class='num'>50%</td><td class='num'>43%</td><td class='num'>53%</td></tr><tr><td>Direct replies that got an answer</td><td class='num'>14.0%</td><td class='num'>4.5%</td><td class='num'>10.3%</td></tr><tr><td>Deepest reply chain (levels)</td><td class='num'>16</td><td class='num'>23</td><td class='num'>40</td></tr><tr><td>Answers taken by the 10 most-answered accounts</td><td class='num'>34%</td><td class='num'>67%</td><td class='num'>39%</td></tr></table></div></div><div class='cat'><h3>Network size and density</h3><p class='sub'>Measures in this and the following network groups use only accounts with at least one link; a link means one account replied to the other. Density and path lengths shrink or grow with network size, so compare them with that in mind.</p><div class='wrap'><table><tr><th>Measure</th><th class='num'><span class='sw' style='background:#0072B2'></span>TrumpCare cards</th><th class='num'><span class='sw' style='background:#D55E00'></span>Shutdown troop threat</th><th class='num'><span class='sw' style='background:#7b4fd6'></span>Epstein Bill veto</th></tr><tr><td>Accounts with at least one link</td><td class='num'>791</td><td class='num'>2,439</td><td class='num'>4,528</td></tr><tr><td>Share of all repliers</td><td class='num'>39%</td><td class='num'>34%</td><td class='num'>43%</td></tr><tr><td>Links</td><td class='num'>1,065</td><td class='num'>3,718</td><td class='num'>7,753</td></tr><tr><td>Density, linked accounts only</td><td class='num'>0.341%</td><td class='num'>0.125%</td><td class='num'>0.076%</td></tr><tr><td>Density, counting every replier</td><td class='num'>0.052%</td><td class='num'>0.014%</td><td class='num'>0.014%</td></tr><tr><td>Separate clusters</td><td class='num'>25</td><td class='num'>42</td><td class='num'>69</td></tr><tr><td>Largest cluster, accounts</td><td class='num'>730</td><td class='num'>2,342</td><td class='num'>4,349</td></tr><tr><td>Largest cluster, share of linked accounts</td><td class='num'>92%</td><td class='num'>96%</td><td class='num'>96%</td></tr></table></div></div><div class='cat'><h3>Reciprocity and clustering</h3><div class='wrap'><table><tr><th>Measure</th><th class='num'><span class='sw' style='background:#0072B2'></span>TrumpCare cards</th><th class='num'><span class='sw' style='background:#D55E00'></span>Shutdown troop threat</th><th class='num'><span class='sw' style='background:#7b4fd6'></span>Epstein Bill veto</th></tr><tr><td>Reciprocity</td><td class='num'>35%</td><td class='num'>12%</td><td class='num'>22%</td></tr><tr><td>Transitivity</td><td class='num'>0.79%</td><td class='num'>0.15%</td><td class='num'>0.23%</td></tr><tr><td>Closed triangles</td><td class='num'>88</td><td class='num'>323</td><td class='num'>827</td></tr><tr><td>Average clustering</td><td class='num'>7%</td><td class='num'>4%</td><td class='num'>6%</td></tr><tr><td>Clustering relative to random links</td><td class='num'>20x</td><td class='num'>36x</td><td class='num'>82x</td></tr></table></div></div><div class='cat'><h3>Distance</h3><p class='sub'>Computed within each thread&#x27;s largest cluster.</p><div class='wrap'><table><tr><th>Measure</th><th class='num'><span class='sw' style='background:#0072B2'></span>TrumpCare cards</th><th class='num'><span class='sw' style='background:#D55E00'></span>Shutdown troop threat</th><th class='num'><span class='sw' style='background:#7b4fd6'></span>Epstein Bill veto</th></tr><tr><td>Average separation (steps)</td><td class='num'>4.0</td><td class='num'>3.6</td><td class='num'>3.9</td></tr><tr><td>Diameter (steps)</td><td class='num'>11</td><td class='num'>11</td><td class='num'>10</td></tr></table></div></div><div class='cat'><h3>Centralization and hubs</h3><div class='wrap'><table><tr><th>Measure</th><th class='num'><span class='sw' style='background:#0072B2'></span>TrumpCare cards</th><th class='num'><span class='sw' style='background:#D55E00'></span>Shutdown troop threat</th><th class='num'><span class='sw' style='background:#7b4fd6'></span>Epstein Bill veto</th></tr><tr><td>Most partners any one account had</td><td class='num'>214</td><td class='num'>728</td><td class='num'>642</td></tr><tr><td>Degree centralization</td><td class='num'>27%</td><td class='num'>30%</td><td class='num'>14%</td></tr><tr><td>Degree assortativity</td><td class='num'>-0.23</td><td class='num'>-0.43</td><td class='num'>-0.39</td></tr><tr><td>Accounts with 25 or more partners</td><td class='num'>10</td><td class='num'>20</td><td class='num'>41</td></tr></table></div></div><div class='cat'><h3>Community structure</h3><div class='wrap'><table><tr><th>Measure</th><th class='num'><span class='sw' style='background:#0072B2'></span>TrumpCare cards</th><th class='num'><span class='sw' style='background:#D55E00'></span>Shutdown troop threat</th><th class='num'><span class='sw' style='background:#7b4fd6'></span>Epstein Bill veto</th></tr><tr><td>Communities (Louvain)</td><td class='num'>41</td><td class='num'>60</td><td class='num'>87</td></tr><tr><td>Communities with 5 or more accounts</td><td class='num'>18</td><td class='num'>19</td><td class='num'>25</td></tr><tr><td>Largest community, share of linked accounts</td><td class='num'>19%</td><td class='num'>18%</td><td class='num'>15%</td></tr><tr><td>Modularity</td><td class='num'>0.71</td><td class='num'>0.60</td><td class='num'>0.61</td></tr><tr><td>Innermost core (k-core)</td><td class='num'>3-core</td><td class='num'>7-core</td><td class='num'>8-core</td></tr><tr><td>Accounts in the innermost core</td><td class='num'>83</td><td class='num'>44</td><td class='num'>40</td></tr></table></div></div></div></section>
+
+<section><h2>How replies arrived</h2>
+<p class="sub">The share of each post's replies made by each hour after it was posted, cumulative to 100% at 72 hours.</p>
+<div class="chartwrap" id="w1"><canvas id="c1"></canvas></div>
+<p class="sub">Replies within 72 hours of each post. Hover for the count and share at that hour.</p>
+</section>
+
+<section><h2>How many partners accounts had</h2>
+<p class="sub">A partner is another replier an account exchanged replies with, in either direction. Bars show the share of each post's repliers in each band; "none" are accounts that never connected to another replier.</p>
+<div class="key"><span><i class='sw' style='background:#0072B2'></i>TrumpCare cards</span><span><i class='sw' style='background:#D55E00'></i>Shutdown troop threat</span><span><i class='sw' style='background:#7b4fd6'></i>Epstein Bill veto</span></div>
+<div class="chartwrap" id="w2"><canvas id="c2"></canvas></div>
+<p class="sub">Replies within 72 hours of each post; the original poster is left out.</p></section>
+
+<section><h2>How deep the conversations went</h2>
+<p class="sub">Depth is how many replies sit between a reply and the original post: level 1 answers the post itself, level 2 answers a level-1 reply, and so on. Bars show the share of each post's replies at each level.</p>
+<div class="key"><span><i class='sw' style='background:#0072B2'></i>TrumpCare cards</span><span><i class='sw' style='background:#D55E00'></i>Shutdown troop threat</span><span><i class='sw' style='background:#7b4fd6'></i>Epstein Bill veto</span></div>
+<div class="chartwrap" id="w3"><canvas id="c3"></canvas></div>
+<p class="sub">Replies within 72 hours of each post. Level 6 includes everything deeper.</p></section>
+
+<section><h2>Accounts that show up in more than one thread</h2>
+<p class="sub">Accounts that replied to two or more of the posts, and those that were hubs (25 or more partners) in at least two.</p>
+<div class="wrap"><table><tr><th></th><th class="num">Accounts in common</th><th class="num">Share of the first thread</th><th class="num">Share of the second thread</th></tr>
+<tr><td>TrumpCare cards and Shutdown troop threat</td><td class="num">372</td><td class="num">18%</td><td class="num">5%</td></tr>
+<tr><td>Shutdown troop threat and Epstein Bill veto</td><td class="num">1,648</td><td class="num">23%</td><td class="num">16%</td></tr>
+<tr><td>TrumpCare cards and Epstein Bill veto</td><td class="num">373</td><td class="num">18%</td><td class="num">4%</td></tr>
+<tr><td>All three</td><td class="num">171</td><td class="num">8%</td><td class="num">&ndash;</td></tr></table></div>
+<h3>Hubs in two or more threads (partners in each)</h3><div class='wrap'><table><tr><th>Account</th><th class='num'><span class='sw' style='background:#0072B2'></span>TrumpCare cards</th><th class='num'><span class='sw' style='background:#D55E00'></span>Shutdown troop threat</th><th class='num'><span class='sw' style='background:#7b4fd6'></span>Epstein Bill veto</th></tr><tr><td>1776WeThePeople1776 ™ <span class='handle'>(@1776WeThePeople1776Q)</span></td><td class='num'>214</td><td class='num'>428</td><td class='num'>642</td></tr><tr><td>HBTX8 🍊🇨🇱🇺🇸🇮🇱💚 <span class='handle'>(@HBTX8)</span></td><td class='num'>–</td><td class='num'>728</td><td class='num'>547</td></tr><tr><td>joe ™ <span class='handle'>(@joemccuiston)</span></td><td class='num'>–</td><td class='num'>622</td><td class='num'>466</td></tr><tr><td>DaKine 17 <span class='handle'>(@DaKine17)</span></td><td class='num'>1</td><td class='num'>55</td><td class='num'>471</td></tr><tr><td>✨🌸 MoMo🌸✨#ISTANDWITHTRUMP <span class='handle'>(@Momo64)</span></td><td class='num'>–</td><td class='num'>151</td><td class='num'>276</td></tr><tr><td>Kerry #Sprokspeak 🇺🇸 <span class='handle'>(@Sprok)</span></td><td class='num'>–</td><td class='num'>26</td><td class='num'>281</td></tr><tr><td>Joseph <span class='handle'>(@inkster)</span></td><td class='num'>52</td><td class='num'>37</td><td class='num'>21</td></tr><tr><td>🇺🇸🗽🦅🇺🇸LauraleaMAGA🇺🇸🦅🗽🇺🇸 <span class='handle'>(@lauramarks)</span></td><td class='num'>–</td><td class='num'>37</td><td class='num'>52</td></tr></table></div></section>
+
+<section><h2>Analysis</h2>
+<ul>
+<li><b>Size is not the same as intensity.</b> The Epstein Bill thread is about seven times the TrumpCare thread (23,209 replies against 3,360) but also draws the most conversation among repliers: 53% of its replies answer another replier, against 43% for the shutdown thread.</li>
+<li><b>The shutdown thread is fast and top-heavy.</b> 27% of its replies came in the first hour (the other two: 14% and 16%), and the ten most-answered accounts took 67% of all answers (against 34% and 39%). One account alone was linked to 728 others, so most of its talk runs through a handful of accounts.</li>
+<li><b>The Epstein thread is spread across many hubs.</b> It has 41 accounts with 25 or more partners (against 20 and 10), no single account dominating it, and more repeat repliers: 32% posted more than once, against 20% and 20%.</li>
+<li><b>The smallest thread is the most back-and-forth.</b> The TrumpCare thread has the highest share of connected pairs that replied both ways (35%) and of direct replies that were answered (14%). On the shutdown post only 4.5% of direct replies got an answer: most people posted at the post and left.</li>
+<li><b>A shared crowd.</b> 1,648 accounts replied to both the shutdown and Epstein posts (23% of the first thread's accounts), and 171 replied to all three. 9 accounts were hubs (25 or more partners) in at least two threads. The three threads together hold 17,553 distinct accounts, so about 11% of account appearances are repeats.</li>
+<li><b>Hub-and-spoke everywhere, with strong communities.</b> Degree assortativity is negative in all three (-0.23, -0.43, -0.39): well-connected accounts are answered mostly by poorly connected ones. Modularity is 0.71, 0.60 and 0.61, well above the usual 0.3 mark for real group structure, highest in the smallest thread.</li>
+<li><b>Short paths and a deeper core in bigger threads.</b> Average separation is about 4.0, 3.6 and 3.9 steps with diameters of 11, 11 and 10, nearly the same despite a seven-fold range in size. The innermost core grows with size (3-core, 7-core, 8-core), and clustering relative to random links rises from 20x to 82x. Density falls as threads grow, as expected in sparse networks, so it is not a fair cross-thread score.</li>
+<li><b>Shape is similar even when size is not.</b> Every thread has one large web holding about 92% to 96% of connected accounts, and most accounts have no partner or exactly one.</li>
+</ul>
+<p class='sub'>Three posts are an illustration, not a sample: they differ in topic, in whether the post carries text or only a picture, and in when they were posted, and nothing here separates those causes.</p>
+</section>
+
+<section><h2>Timeline</h2><div class="wrap"><table><tr><th>When</th><th>What</th></tr><tr><td>Nov 21, 2026 3:13 PM EST</td><td>TrumpCare cards: Shares El-Sayed post proposing gold TrumpCare health insurance cards</td></tr><tr><td>Dec 7, 2026 1:23 PM EST</td><td>Shutdown troop threat: Threatens to pull troops worldwide if Democrats force a shutdown</td></tr><tr><td>Dec 17, 2026 10:03 AM EST</td><td>Epstein Bill veto: Says the Epstein Bill is unconstitutional</td></tr></table></div></section>
+
+<section class="ref"><details class="ref"><summary>Data integrity</summary>
+<ul>
+<li>Only replies made within 72 hours of each post are counted, so the three threads are on the same footing. Replies after that are left out.</li>
+<li>TrumpCare cards: replies collected Nov 25, 2026 1:18 AM EST, 82 hours after the post; 110 later replies left out; the direct replies held are 99.5% of the 1,690 Truth Social displays.</li><li>Shutdown troop threat: replies collected Dec 11, 2026 12:22 AM EST, 83 hours after the post; 154 later replies left out; the direct replies held are 99.4% of the 6,263 Truth Social displays.</li><li>Epstein Bill veto: replies collected Dec 21, 2026 1:10 AM EST, 87 hours after the post; 295 later replies left out; the direct replies held are 99.5% of the 10,912 Truth Social displays.</li>
+<li>Partner and depth figures come from the finished reply-network reports; arrival times are read from the stored replies. Accounts are matched across threads by their Truth Social account ID, not by name.</li>
+<li>The three posts were picked as examples, not drawn at random. None of the accounts has been labeled yet, so the hub accounts above are not classified.</li>
+</ul></details></section>
+
+<section class="ref"><details class="ref"><summary>Appendix: code used</summary><pre>&quot;&quot;&quot;Meta report: compares the reply networks of three Truth Social posts (experiment, draft only).
+
+    .venv/bin/python -u scripts/one_offs/build_reply_network_comparison.py
+
+Reads the finished reply-network folders (summary.json and nodes.tsv in analysis/reply_network/truthsocial_&lt;id&gt;/)
+and the stored replies for arrival times. Writes analysis/reply_network_comparison/drafts/report.html.
+No network graphs and no reply text: only counts and shares. Reads the database read-only.
+&quot;&quot;&quot;
+import base64
+import csv
+import html
+import json
+import sqlite3
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+DB = ROOT / &quot;data/processed_data/database/echo_chamber.db&quot;
+OUT = ROOT / &quot;analysis/reply_network_comparison/drafts&quot;
+POSTS = [   # chronological
+    (&quot;117656257101704992&quot;, &quot;TrumpCare cards&quot;, &quot;#0072B2&quot;),
+    (&quot;117746419851110130&quot;, &quot;Shutdown troop threat&quot;, &quot;#D55E00&quot;),
+    (&quot;117802259126737635&quot;, &quot;Epstein Bill veto&quot;, &quot;#7b4fd6&quot;),
+]
+WINDOW = 72
+esc = html.escape
+
+
+def load():
+    con = sqlite3.connect(f&quot;file:{DB}?mode=ro&quot;, uri=True)
+    out = []
+    for pid, short, color in POSTS:
+        folder = ROOT / f&quot;analysis/reply_network/truthsocial_{pid}&quot;
+        s = json.loads((folder / &quot;summary.json&quot;).read_text(encoding=&quot;utf-8&quot;))
+        with open(folder / &quot;nodes.tsv&quot;, encoding=&quot;utf-8&quot;, newline=&quot;&quot;) as fh:
+            nodes = [r for r in csv.DictReader(fh, delimiter=&quot;\t&quot;) if r[&quot;is_root_author&quot;] == &quot;0&quot;]
+        post = con.execute(&quot;SELECT likes_count, replies_count, retruths_count, has_text, has_image FROM posts WHERE post_id=?&quot;,
+                           (pid,)).fetchone()
+        secs = [r[0] for r in con.execute(
+            &quot;SELECT time_delta_seconds FROM responses WHERE post_id=? AND time_delta_seconds IS NOT NULL AND time_delta_seconds&lt;=?&quot;,
+            (pid, WINDOW * 3600))]
+        hours = [0] * (WINDOW + 1)   # replies per whole hour after the post
+        for v in secs:
+            hours[min(WINDOW, int(float(v) // 3600))] += 1
+        cum, run = [], 0
+        for v in hours[:WINDOW]:
+            run += v
+            cum.append(run)
+        bands = [0] * 5   # repliers by number of partners: none, 1, 2-4, 5-24, 25+
+        for r in nodes:
+            k = int(r[&quot;distinct_partners&quot;])
+            bands[0 if k == 0 else 1 if k == 1 else 2 if k &lt; 5 else 3 if k &lt; 25 else 4] += 1
+        d = s[&quot;depth_counts&quot;]
+        depth = [d.get(str(i), 0) for i in range(1, 7)]
+        out.append(dict(pid=pid, short=short, color=color, s=s, post=post, nodes=nodes, cum=cum, bands=bands, depth=depth))
+    con.close()
+    return out
+
+
+def f(n):
+    return f&quot;{n:,}&quot;
+
+
+def pct(x, d=0):
+    return f&quot;{100 * x:.{d}f}%&quot;
+
+
+def build():
+    P = load()
+    ids = [set(r[&quot;account_id&quot;] for r in p[&quot;nodes&quot;]) for p in P]
+    names = {}
+    for p in P:
+        for r in p[&quot;nodes&quot;]:
+            names[r[&quot;account_id&quot;]] = (r[&quot;display_name&quot;] or r[&quot;username&quot;], r[&quot;username&quot;], int(r[&quot;distinct_partners&quot;]))
+    hubs = [{r[&quot;account_id&quot;]: int(r[&quot;distinct_partners&quot;]) for r in p[&quot;nodes&quot;] if int(r[&quot;distinct_partners&quot;]) &gt;= 25} for p in P]
+    multi = sorted({k for h in hubs for k in h if sum(k in x for x in hubs) &gt;= 2},
+                   key=lambda k: -sum(h.get(k, 0) for h in hubs))
+    ab, bc, ac, abc = ids[0] &amp; ids[1], ids[1] &amp; ids[2], ids[0] &amp; ids[2], ids[0] &amp; ids[1] &amp; ids[2]
+
+    def sm(i):
+        return P[i][&quot;s&quot;]
+
+    total_replies = sum(sm(i)[&quot;replies&quot;] for i in range(3))
+    all_accounts = len(ids[0] | ids[1] | ids[2])
+
+    st = lambda i: sm(i)[&quot;structure&quot;]
+    three = range(3)
+    CATS = [   # (heading, note, [(measure, [value per post])])
+        (&quot;The posts&quot;, &quot;&quot;, [
+            (&quot;Posted&quot;, [sm(i)[&quot;posted_pt&quot;].replace(&quot;, 2026&quot;, &quot;&quot;) for i in three]),
+            (&quot;Likes on the post&quot;, [f(P[i][&quot;post&quot;][0]) for i in three]),
+            (&quot;Replies shown on Truth Social&quot;, [f(P[i][&quot;post&quot;][1]) for i in three]),
+            (&quot;Replies per 10 likes&quot;, [f&quot;{P[i][&#x27;post&#x27;][1] * 10 / P[i][&#x27;post&#x27;][0]:.2f}&quot; for i in three]),
+        ]),
+        (&quot;Volume and participation&quot;, &quot;&quot;, [
+            (&quot;Replies in the 72-hour window&quot;, [f(sm(i)[&quot;replies&quot;]) for i in three]),
+            (&quot;Direct replies (to the post)&quot;, [f(sm(i)[&quot;direct_replies&quot;]) for i in three]),
+            (&quot;Nested replies (to another reply)&quot;, [f(sm(i)[&quot;nested_replies&quot;]) for i in three]),
+            (&quot;Distinct accounts&quot;, [f(sm(i)[&quot;repliers&quot;]) for i in three]),
+            (&quot;Replies per account&quot;, [f&quot;{sm(i)[&#x27;replies&#x27;] / sm(i)[&#x27;repliers&#x27;]:.2f}&quot; for i in three]),
+            (&quot;Accounts that replied once&quot;, [pct(sm(i)[&quot;replied_once_share&quot;]) for i in three]),
+            (&quot;Replies from the busiest 1% of accounts&quot;, [pct(sm(i)[&quot;top1pct_reply_share&quot;]) for i in three]),
+        ]),
+        (&quot;Timing&quot;, &quot;&quot;, [
+            (&quot;Replies within 1 hour&quot;, [pct(sm(i)[&quot;share_within_1h&quot;]) for i in three]),
+            (&quot;Replies within 6 hours&quot;, [pct(sm(i)[&quot;share_within_6h&quot;]) for i in three]),
+            (&quot;Replies within 24 hours&quot;, [pct(sm(i)[&quot;share_within_24h&quot;]) for i in three]),
+            (&quot;Median time to answer another replier (minutes)&quot;, [f(round(sm(i)[&quot;median_minutes_to_answer&quot;])) for i in three]),
+        ]),
+        (&quot;Conversation&quot;, &quot;&quot;, [
+            (&quot;Replies that answer another replier&quot;, [pct(sm(i)[&quot;replier_to_replier_share&quot;]) for i in three]),
+            (&quot;Direct replies that got an answer&quot;, [pct(sm(i)[&quot;direct_replies_answered_share&quot;], 1) for i in three]),
+            (&quot;Deepest reply chain (levels)&quot;, [f(sm(i)[&quot;max_depth&quot;]) for i in three]),
+            (&quot;Answers taken by the 10 most-answered accounts&quot;, [pct(sm(i)[&quot;top10_answer_share&quot;]) for i in three]),
+        ]),
+        (&quot;Network size and density&quot;, &quot;Measures in this and the following network groups use only accounts with at least one link; a link means one account replied to the other. Density and path lengths shrink or grow with network size, so compare them with that in mind.&quot;, [
+            (&quot;Accounts with at least one link&quot;, [f(st(i)[&quot;accounts_in_graph&quot;]) for i in three]),
+            (&quot;Share of all repliers&quot;, [pct(sm(i)[&quot;connected_share&quot;]) for i in three]),
+            (&quot;Links&quot;, [f(st(i)[&quot;links&quot;]) for i in three]),
+            (&quot;Density, linked accounts only&quot;, [pct(st(i)[&quot;density_connected&quot;], 3) for i in three]),
+            (&quot;Density, counting every replier&quot;, [pct(st(i)[&quot;density_all_repliers&quot;], 3) for i in three]),
+            (&quot;Separate clusters&quot;, [f(st(i)[&quot;components&quot;]) for i in three]),
+            (&quot;Largest cluster, accounts&quot;, [f(st(i)[&quot;largest_component&quot;]) for i in three]),
+            (&quot;Largest cluster, share of linked accounts&quot;, [pct(st(i)[&quot;largest_component&quot;] / st(i)[&quot;accounts_in_graph&quot;]) for i in three]),
+        ]),
+        (&quot;Reciprocity and clustering&quot;, &quot;&quot;, [
+            (&quot;Reciprocity&quot;, [pct(st(i)[&quot;reciprocity_share&quot;]) for i in three]),
+            (&quot;Transitivity&quot;, [pct(st(i)[&quot;transitivity&quot;], 2) for i in three]),
+            (&quot;Closed triangles&quot;, [f(st(i)[&quot;triangles&quot;]) for i in three]),
+            (&quot;Average clustering&quot;, [pct(st(i)[&quot;avg_clustering&quot;]) for i in three]),
+            (&quot;Clustering relative to random links&quot;, [f&quot;{st(i)[&#x27;clustering_vs_chance&#x27;]:.0f}x&quot; for i in three]),
+        ]),
+        (&quot;Distance&quot;, &quot;Computed within each thread&#x27;s largest cluster.&quot;, [
+            (&quot;Average separation (steps)&quot;, [f&quot;{st(i)[&#x27;avg_path_largest&#x27;]:.1f}&quot; for i in three]),
+            (&quot;Diameter (steps)&quot;, [f(st(i)[&quot;diameter_largest&quot;]) for i in three]),
+        ]),
+        (&quot;Centralization and hubs&quot;, &quot;&quot;, [
+            (&quot;Most partners any one account had&quot;, [f(st(i)[&quot;max_degree&quot;]) for i in three]),
+            (&quot;Degree centralization&quot;, [pct(st(i)[&quot;degree_centralization&quot;]) for i in three]),
+            (&quot;Degree assortativity&quot;, [f&quot;{st(i)[&#x27;assortativity&#x27;]:+.2f}&quot; for i in three]),
+            (&quot;Accounts with 25 or more partners&quot;, [f(P[i][&quot;bands&quot;][4]) for i in three]),
+        ]),
+        (&quot;Community structure&quot;, &quot;&quot;, [
+            (&quot;Communities (Louvain)&quot;, [f(st(i)[&quot;communities&quot;]) for i in three]),
+            (&quot;Communities with 5 or more accounts&quot;, [f(st(i)[&quot;communities_5plus&quot;]) for i in three]),
+            (&quot;Largest community, share of linked accounts&quot;, [pct(st(i)[&quot;largest_community_share&quot;]) for i in three]),
+            (&quot;Modularity&quot;, [f&quot;{st(i)[&#x27;modularity&#x27;]:.2f}&quot; for i in three]),
+            (&quot;Innermost core (k-core)&quot;, [f&quot;{st(i)[&#x27;max_core&#x27;]}-core&quot; for i in three]),
+            (&quot;Accounts in the innermost core&quot;, [f(st(i)[&quot;max_core_accounts&quot;]) for i in three]),
+        ]),
+    ]
+    head = &quot;&quot;.join(f&quot;&lt;th class=&#x27;num&#x27;&gt;&lt;span class=&#x27;sw&#x27; style=&#x27;background:{p[&#x27;color&#x27;]}&#x27;&gt;&lt;/span&gt;{esc(p[&#x27;short&#x27;])}&lt;/th&gt;&quot; for p in P)
+    table = &quot;&lt;div class=&#x27;cats&#x27;&gt;&quot; + &quot;&quot;.join(
+        &quot;&lt;div class=&#x27;cat&#x27;&gt;&quot; + f&quot;&lt;h3&gt;{esc(h)}&lt;/h3&gt;&quot; + (f&quot;&lt;p class=&#x27;sub&#x27;&gt;{esc(note)}&lt;/p&gt;&quot; if note else &quot;&quot;) +
+        &quot;&lt;div class=&#x27;wrap&#x27;&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;Measure&lt;/th&gt;&quot; + head + &quot;&lt;/tr&gt;&quot; + &quot;&quot;.join(
+            f&quot;&lt;tr&gt;&lt;td&gt;{esc(l)}&lt;/td&gt;&quot; + &quot;&quot;.join(f&quot;&lt;td class=&#x27;num&#x27;&gt;{esc(v)}&lt;/td&gt;&quot; for v in vals) + &quot;&lt;/tr&gt;&quot; for l, vals in rs) + &quot;&lt;/table&gt;&lt;/div&gt;&lt;/div&gt;&quot;
+        for h, note, rs in CATS) + &quot;&lt;/div&gt;&quot;
+
+    mt = &quot;&quot;.join(
+        f&quot;&lt;tr&gt;&lt;td&gt;{esc(names[k][0])} &lt;span class=&#x27;handle&#x27;&gt;(@{esc(names[k][1])})&lt;/span&gt;&lt;/td&gt;&quot; +
+        &quot;&quot;.join(f&quot;&lt;td class=&#x27;num&#x27;&gt;{f(h[k]) if k in h else (f(int(next((r[&#x27;distinct_partners&#x27;] for r in P[i][&#x27;nodes&#x27;] if r[&#x27;account_id&#x27;] == k), 0))) if k in ids[i] else &#x27;–&#x27;)}&lt;/td&gt;&quot;
+                for i, h in enumerate(hubs)) + &quot;&lt;/tr&gt;&quot; for k in multi[:8])
+    multi_table = (&quot;&lt;div class=&#x27;wrap&#x27;&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;Account&lt;/th&gt;&quot; + head + &quot;&lt;/tr&gt;&quot; + mt + &quot;&lt;/table&gt;&lt;/div&gt;&quot;) if multi else &quot;&quot;
+
+    data = dict(
+        posts=[dict(name=p[&quot;short&quot;], color=p[&quot;color&quot;], cum=p[&quot;cum&quot;], total=p[&quot;s&quot;][&quot;replies&quot;], bands=p[&quot;bands&quot;],
+                    repliers=p[&quot;s&quot;][&quot;repliers&quot;], depth=p[&quot;depth&quot;], replies=p[&quot;s&quot;][&quot;replies&quot;]) for p in P],
+        win=WINDOW)
+
+    mark = &quot;data:image/png;base64,&quot; + base64.b64encode(
+        (ROOT / &quot;reports/contentious_ts_posts/truthsocial-mark.png&quot;).read_bytes()).decode()
+    code = esc(Path(__file__).read_text(encoding=&quot;utf-8&quot;))
+
+    a, b, c = (sm(i) for i in range(3))
+    analysis = f&quot;&quot;&quot;
+&lt;ul&gt;
+&lt;li&gt;&lt;b&gt;Size is not the same as intensity.&lt;/b&gt; The Epstein Bill thread is about seven times the TrumpCare thread ({f(c[&#x27;replies&#x27;])} replies against {f(a[&#x27;replies&#x27;])}) but also draws the most conversation among repliers: {pct(c[&#x27;replier_to_replier_share&#x27;])} of its replies answer another replier, against {pct(b[&#x27;replier_to_replier_share&#x27;])} for the shutdown thread.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;The shutdown thread is fast and top-heavy.&lt;/b&gt; {pct(b[&#x27;share_within_1h&#x27;])} of its replies came in the first hour (the other two: {pct(a[&#x27;share_within_1h&#x27;])} and {pct(c[&#x27;share_within_1h&#x27;])}), and the ten most-answered accounts took {pct(b[&#x27;top10_answer_share&#x27;])} of all answers (against {pct(a[&#x27;top10_answer_share&#x27;])} and {pct(c[&#x27;top10_answer_share&#x27;])}). Two accounts had {f(b[&#x27;structure&#x27;][&#x27;max_degree&#x27;])} and {f(P[1][&#x27;bands&#x27;][4])}-hub-scale reach, so most of its talk runs through a handful of accounts.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;The Epstein thread is spread across many hubs.&lt;/b&gt; It has {f(P[2][&#x27;bands&#x27;][4])} accounts with 25 or more partners (against {f(P[1][&#x27;bands&#x27;][4])} and {f(P[0][&#x27;bands&#x27;][4])}), no single account dominating it, and more repeat repliers: {pct(1 - c[&#x27;replied_once_share&#x27;])} posted more than once, against {pct(1 - a[&#x27;replied_once_share&#x27;])} and {pct(1 - b[&#x27;replied_once_share&#x27;])}.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;The smallest thread is the most back-and-forth.&lt;/b&gt; The TrumpCare thread has the highest share of connected pairs that replied both ways ({pct(a[&#x27;structure&#x27;][&#x27;reciprocity_share&#x27;])}) and of direct replies that were answered ({pct(a[&#x27;direct_replies_answered_share&#x27;])}). On the shutdown post only {pct(b[&#x27;direct_replies_answered_share&#x27;], 1)} of direct replies got an answer: most people posted at the post and left.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;A shared crowd.&lt;/b&gt; {f(len(bc))} accounts replied to both the shutdown and Epstein posts ({pct(len(bc) / len(ids[1]))} of the first thread&#x27;s accounts), and {f(len(abc))} replied to all three. {len(multi)} accounts were hubs (25 or more partners) in at least two threads. The three threads together hold {f(all_accounts)} distinct accounts, so about {pct(1 - all_accounts / sum(len(x) for x in ids))} of account appearances are repeats.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Hub-and-spoke everywhere, with strong communities.&lt;/b&gt; Degree assortativity is negative in all three ({a[&#x27;structure&#x27;][&#x27;assortativity&#x27;]:+.2f}, {b[&#x27;structure&#x27;][&#x27;assortativity&#x27;]:+.2f}, {c[&#x27;structure&#x27;][&#x27;assortativity&#x27;]:+.2f}): well-connected accounts are answered mostly by poorly connected ones. Modularity is {a[&#x27;structure&#x27;][&#x27;modularity&#x27;]:.2f}, {b[&#x27;structure&#x27;][&#x27;modularity&#x27;]:.2f} and {c[&#x27;structure&#x27;][&#x27;modularity&#x27;]:.2f}, well above the usual 0.3 mark for real group structure, highest in the smallest thread.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Short paths and a deeper core in bigger threads.&lt;/b&gt; Average separation is about {a[&#x27;structure&#x27;][&#x27;avg_path_largest&#x27;]:.1f}, {b[&#x27;structure&#x27;][&#x27;avg_path_largest&#x27;]:.1f} and {c[&#x27;structure&#x27;][&#x27;avg_path_largest&#x27;]:.1f} steps with diameters of {a[&#x27;structure&#x27;][&#x27;diameter_largest&#x27;]}, {b[&#x27;structure&#x27;][&#x27;diameter_largest&#x27;]} and {c[&#x27;structure&#x27;][&#x27;diameter_largest&#x27;]}, nearly the same despite a seven-fold range in size. The innermost core grows with size ({a[&#x27;structure&#x27;][&#x27;max_core&#x27;]}-core, {b[&#x27;structure&#x27;][&#x27;max_core&#x27;]}-core, {c[&#x27;structure&#x27;][&#x27;max_core&#x27;]}-core), and clustering relative to random links rises from {a[&#x27;structure&#x27;][&#x27;clustering_vs_chance&#x27;]:.0f}x to {c[&#x27;structure&#x27;][&#x27;clustering_vs_chance&#x27;]:.0f}x. Density falls as threads grow, as expected in sparse networks, so it is not a fair cross-thread score.&lt;/li&gt;
+&lt;li&gt;&lt;b&gt;Shape is similar even when size is not.&lt;/b&gt; Every thread has one large web holding about {pct(min(a[&#x27;largest_cluster_share&#x27;], b[&#x27;largest_cluster_share&#x27;], c[&#x27;largest_cluster_share&#x27;]))} to {pct(max(a[&#x27;largest_cluster_share&#x27;], b[&#x27;largest_cluster_share&#x27;], c[&#x27;largest_cluster_share&#x27;]))} of connected accounts, and most accounts have no partner or exactly one.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p class=&#x27;sub&#x27;&gt;Three posts are an illustration, not a sample: they differ in topic, in whether the post carries text or only a picture, and in when they were posted, and nothing here separates those causes.&lt;/p&gt;
+&quot;&quot;&quot;
+    # Tidy the one clumsy phrase above into a plain sentence
+    analysis = analysis.replace(
+        f&quot;Two accounts had {f(b[&#x27;structure&#x27;][&#x27;max_degree&#x27;])} and {f(P[1][&#x27;bands&#x27;][4])}-hub-scale reach, so most of its talk runs through a handful of accounts.&quot;,
+        f&quot;One account alone was linked to {f(b[&#x27;structure&#x27;][&#x27;max_degree&#x27;])} others, so most of its talk runs through a handful of accounts.&quot;)
+
+    events = &quot;&quot;.join(f&quot;&lt;tr&gt;&lt;td&gt;{esc(sm(i)[&#x27;posted_pt&#x27;])}&lt;/td&gt;&lt;td&gt;{esc(P[i][&#x27;short&#x27;])}: {esc(sm(i)[&#x27;title&#x27;])}&lt;/td&gt;&lt;/tr&gt;&quot; for i in range(3))
+    collected = &quot;&quot;.join(f&quot;&lt;li&gt;{esc(P[i][&#x27;short&#x27;])}: replies collected {esc(sm(i)[&#x27;replies_collected_pt&#x27;])}, {sm(i)[&#x27;collected_hours_after_post&#x27;]:.0f} hours after the post; &quot;
+                        f&quot;{f(sm(i)[&#x27;beyond_window&#x27;])} later replies left out; the direct replies held are {pct(sm(i)[&#x27;direct_completeness&#x27;], 1)} of the &quot;
+                        f&quot;{f(sm(i)[&#x27;displayed_reply_count&#x27;])} Truth Social displays.&lt;/li&gt;&quot; for i in range(3))
+
+    page = f&quot;&quot;&quot;&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;&lt;head&gt;&lt;meta charset=&quot;utf-8&quot;&gt;&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://fonts.googleapis.com/css2?family=Inter:wght@400;700&amp;display=swap&quot;&gt;
+&lt;title&gt;Reply Network Comparison: Three Truth Social Posts&lt;/title&gt;
+&lt;style&gt;
+  body {{ font-family: Inter, system-ui, &quot;Segoe UI&quot;, sans-serif; background:#f4f6f7; color:#1c2126; margin:0; padding:28px 24px 64px; line-height:1.5; font-size:14.5px; }}
+  main {{ max-width:1180px; margin:0 auto; }}
+  section {{ background:#fff; border:1px solid #d5dde3; border-radius:8px; box-shadow:0 1px 3px rgba(44,62,80,.08); padding:14px 28px 18px; margin-bottom:14px; }}
+  .report-head {{ position:relative; background:#fff; border:1px solid #d5dde3; border-radius:8px; box-shadow:0 1px 3px rgba(44,62,80,.08); padding:28px 32px 22px; margin-bottom:22px; }}
+  .title-row {{ display:flex; align-items:center; justify-content:space-between; gap:16px; margin:0 0 8px; padding-bottom:12px; border-bottom:3px solid #3498db; }}
+  h1 {{ font-size:28px; font-weight:650; color:#2c3e50; margin:0; }} .report-head h1 {{ align-self:flex-end; line-height:1.05; }}
+  .report-mark {{ width:48px; height:48px; flex:none; border-radius:10px; }}
+  .draft {{ position:absolute; top:14px; right:16px; margin:0; color:#922b21; font-size:13px; font-weight:700; letter-spacing:.06em; }}
+  .report-head .when {{ margin:14px 0 6px; font-size:14px; }}
+  .volume {{ display:flex; flex-wrap:wrap; gap:10px 38px; background:#f7fafc; border:1px solid #e5eaee; border-radius:6px; padding:14px 18px; margin:8px 0 4px; }}
+  .volume b {{ display:block; font-size:22px; font-weight:650; line-height:1.2; color:#1c2833; }} .volume span {{ font-size:12.5px; color:#58626c; }}
+  h2 {{ font-size:18px; margin:6px 0 8px; }} h3 {{ font-size:14.5px; margin:16px 0 6px; }}
+  p {{ margin:4px 0; max-width:80ch; }} ul {{ margin:4px 0; padding-left:20px; max-width:90ch; }} li {{ margin:6px 0; }}
+  .sub {{ color:#58626c; font-size:13px; }}
+  .cats {{ display:grid; grid-template-columns:1fr; gap:0; }} .cat p.sub {{ max-width:80ch; }} .cat td:first-child {{ white-space:nowrap; }}
+  .wrap {{ overflow-x:auto; }} table {{ border-collapse:collapse; width:auto; max-width:100%; font-size:13px; margin:8px 0; }}
+  th, td {{ text-align:left; vertical-align:top; padding:6px 10px; border-bottom:1px solid #e3e7ea; }} th {{ background:#f4f6f7; }}
+  td.num, th.num {{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; }}
+  .sw {{ display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:6px; }} .handle {{ color:#58626c; font-size:12px; }}
+  .chartwrap {{ position:relative; max-width:900px; }} canvas {{ display:block; width:100%; }}
+  .tip {{ position:absolute; background:#fff; border:1px solid #c9d0d6; box-shadow:0 2px 8px rgba(44,62,80,.18); font-size:12.5px; padding:7px 10px; border-radius:6px; pointer-events:none; white-space:nowrap; z-index:5; }}
+  .tip .gt {{ display:grid; grid-template-columns:1fr auto auto; gap:1px 16px; }} .tip .gt &gt; span:not(.nm) {{ text-align:right; }} .tip .hd {{ color:#58626c; font-size:11.5px; }}
+  .key {{ display:flex; gap:18px; flex-wrap:wrap; font-size:13px; margin:6px 0 8px; }}
+  h4 {{ font-size:16.8px; margin:16px 0 8px; }}
+  details.ref {{ background:#fbfcfc; box-shadow:none; }} details.ref summary {{ cursor:pointer; font-size:15px; color:#58626c; }}
+  pre {{ font-size:11.5px; overflow:auto; max-height:460px; background:#f4f6f7; padding:10px; }}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;
+&lt;header class=&quot;report-head&quot;&gt;&lt;p class=&quot;draft&quot;&gt;DRAFT&lt;/p&gt;
+  &lt;div class=&quot;title-row&quot;&gt;&lt;h1&gt;Reply Network Comparison: Three Truth Social Posts&lt;/h1&gt;&lt;img class=&quot;report-mark&quot; src=&quot;{mark}&quot; width=&quot;48&quot; height=&quot;48&quot; alt=&quot;Truth Social&quot;&gt;&lt;/div&gt;
+  &lt;p class=&quot;sub when&quot;&gt;Three posts by @realDonaldTrump, Nov 21 to Dec 17, 2026. Replies within 72 hours of each post. Counts and shares only: no network maps and no reply text.&lt;/p&gt;
+  &lt;div class=&quot;volume&quot;&gt;&lt;div&gt;&lt;b&gt;{f(total_replies)}&lt;/b&gt;&lt;span&gt;Replies, all three&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;b&gt;{f(all_accounts)}&lt;/b&gt;&lt;span&gt;Distinct accounts&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;b&gt;{f(len(abc))}&lt;/b&gt;&lt;span&gt;In all three threads&lt;/span&gt;&lt;/div&gt;&lt;div&gt;&lt;b&gt;{len(multi)}&lt;/b&gt;&lt;span&gt;Hubs in 2 or more threads&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;/header&gt;
+
+&lt;section&gt;&lt;h2&gt;The posts side by side&lt;/h2&gt;
+&lt;p class=&quot;sub&quot;&gt;Each column is one post&#x27;s reply network, built from the replies posted within 72 hours of it. Shares are of that post&#x27;s own replies or accounts. Network measures are defined as in each report&#x27;s Network structure section.&lt;/p&gt;
+{table}&lt;/section&gt;
+
+&lt;section&gt;&lt;h2&gt;How replies arrived&lt;/h2&gt;
+&lt;p class=&quot;sub&quot;&gt;The share of each post&#x27;s replies made by each hour after it was posted, cumulative to 100% at 72 hours.&lt;/p&gt;
+&lt;div class=&quot;chartwrap&quot; id=&quot;w1&quot;&gt;&lt;canvas id=&quot;c1&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+&lt;p class=&quot;sub&quot;&gt;Replies within 72 hours of each post. Hover for the count and share at that hour.&lt;/p&gt;
+&lt;/section&gt;
+
+&lt;section&gt;&lt;h2&gt;How many partners accounts had&lt;/h2&gt;
+&lt;p class=&quot;sub&quot;&gt;A partner is another replier an account exchanged replies with, in either direction. Bars show the share of each post&#x27;s repliers in each band; &quot;none&quot; are accounts that never connected to another replier.&lt;/p&gt;
+&lt;div class=&quot;key&quot;&gt;{&quot;&quot;.join(f&quot;&lt;span&gt;&lt;i class=&#x27;sw&#x27; style=&#x27;background:{p[&#x27;color&#x27;]}&#x27;&gt;&lt;/i&gt;{esc(p[&#x27;short&#x27;])}&lt;/span&gt;&quot; for p in P)}&lt;/div&gt;
+&lt;div class=&quot;chartwrap&quot; id=&quot;w2&quot;&gt;&lt;canvas id=&quot;c2&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+&lt;p class=&quot;sub&quot;&gt;Replies within 72 hours of each post; the original poster is left out.&lt;/p&gt;&lt;/section&gt;
+
+&lt;section&gt;&lt;h2&gt;How deep the conversations went&lt;/h2&gt;
+&lt;p class=&quot;sub&quot;&gt;Depth is how many replies sit between a reply and the original post: level 1 answers the post itself, level 2 answers a level-1 reply, and so on. Bars show the share of each post&#x27;s replies at each level.&lt;/p&gt;
+&lt;div class=&quot;key&quot;&gt;{&quot;&quot;.join(f&quot;&lt;span&gt;&lt;i class=&#x27;sw&#x27; style=&#x27;background:{p[&#x27;color&#x27;]}&#x27;&gt;&lt;/i&gt;{esc(p[&#x27;short&#x27;])}&lt;/span&gt;&quot; for p in P)}&lt;/div&gt;
+&lt;div class=&quot;chartwrap&quot; id=&quot;w3&quot;&gt;&lt;canvas id=&quot;c3&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
+&lt;p class=&quot;sub&quot;&gt;Replies within 72 hours of each post. Level 6 includes everything deeper.&lt;/p&gt;&lt;/section&gt;
+
+&lt;section&gt;&lt;h2&gt;Accounts that show up in more than one thread&lt;/h2&gt;
+&lt;p class=&quot;sub&quot;&gt;Accounts that replied to two or more of the posts, and those that were hubs (25 or more partners) in at least two.&lt;/p&gt;
+&lt;div class=&quot;wrap&quot;&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;&lt;/th&gt;&lt;th class=&quot;num&quot;&gt;Accounts in common&lt;/th&gt;&lt;th class=&quot;num&quot;&gt;Share of the first thread&lt;/th&gt;&lt;th class=&quot;num&quot;&gt;Share of the second thread&lt;/th&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;{esc(P[0][&#x27;short&#x27;])} and {esc(P[1][&#x27;short&#x27;])}&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;{f(len(ab))}&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;{pct(len(ab) / len(ids[0]))}&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;{pct(len(ab) / len(ids[1]))}&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;{esc(P[1][&#x27;short&#x27;])} and {esc(P[2][&#x27;short&#x27;])}&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;{f(len(bc))}&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;{pct(len(bc) / len(ids[1]))}&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;{pct(len(bc) / len(ids[2]))}&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;{esc(P[0][&#x27;short&#x27;])} and {esc(P[2][&#x27;short&#x27;])}&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;{f(len(ac))}&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;{pct(len(ac) / len(ids[0]))}&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;{pct(len(ac) / len(ids[2]))}&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;All three&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;{f(len(abc))}&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;{pct(len(abc) / len(ids[0]))}&lt;/td&gt;&lt;td class=&quot;num&quot;&gt;&amp;ndash;&lt;/td&gt;&lt;/tr&gt;&lt;/table&gt;&lt;/div&gt;
+&lt;h3&gt;Hubs in two or more threads (partners in each)&lt;/h3&gt;{multi_table}&lt;/section&gt;
+
+&lt;section&gt;&lt;h2&gt;Analysis&lt;/h2&gt;{analysis}&lt;/section&gt;
+
+&lt;section&gt;&lt;h2&gt;Timeline&lt;/h2&gt;&lt;div class=&quot;wrap&quot;&gt;&lt;table&gt;&lt;tr&gt;&lt;th&gt;When&lt;/th&gt;&lt;th&gt;What&lt;/th&gt;&lt;/tr&gt;{events}&lt;/table&gt;&lt;/div&gt;&lt;/section&gt;
+
+&lt;section class=&quot;ref&quot;&gt;&lt;details class=&quot;ref&quot;&gt;&lt;summary&gt;Data integrity&lt;/summary&gt;
+&lt;ul&gt;
+&lt;li&gt;Only replies made within {WINDOW} hours of each post are counted, so the three threads are on the same footing. Replies after that are left out.&lt;/li&gt;
+{collected}
+&lt;li&gt;Partner and depth figures come from the finished reply-network reports; arrival times are read from the stored replies. Accounts are matched across threads by their Truth Social account ID, not by name.&lt;/li&gt;
+&lt;li&gt;The three posts were picked as examples, not drawn at random. None of the accounts has been labeled yet, so the hub accounts above are not classified.&lt;/li&gt;
+&lt;/ul&gt;&lt;/details&gt;&lt;/section&gt;
+
+&lt;section class=&quot;ref&quot;&gt;&lt;details class=&quot;ref&quot;&gt;&lt;summary&gt;Appendix: code used&lt;/summary&gt;&lt;pre&gt;{code}&lt;/pre&gt;&lt;/details&gt;&lt;/section&gt;
+&lt;/main&gt;
+&lt;script id=&quot;data&quot; type=&quot;application/json&quot;&gt;{json.dumps(data)}&lt;/script&gt;
+&lt;script&gt;
+(() =&gt; {{
+const D = JSON.parse(document.getElementById(&#x27;data&#x27;).textContent), P = D.posts, WIN = D.win;
+const FONT = &#x27;12px Inter, system-ui, sans-serif&#x27;, DPR = window.devicePixelRatio || 1;
+const short = v =&gt; v &gt;= 1e6 ? +(v/1e6).toFixed(1) + &#x27;M&#x27; : v &gt;= 1e3 ? +(v/1e3).toFixed(1) + &#x27;k&#x27; : String(v);
+function setup(cv, H) {{ const W = cv.parentElement.clientWidth; cv.width = W * DPR; cv.height = H * DPR; cv.style.height = H + &#x27;px&#x27;; const g = cv.getContext(&#x27;2d&#x27;); g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,W,H); return [g, W]; }}
+// chart 1: cumulative share of replies by hour
+const c1 = document.getElementById(&#x27;c1&#x27;), w1 = document.getElementById(&#x27;w1&#x27;); let hov = -1, tip = null;
+function line() {{
+  const [g, W] = setup(c1, 380), x0 = 44, x1 = W - 70, y0 = 12, y1 = 320, X = h =&gt; x0 + (x1 - x0) * h / WIN, Y = v =&gt; y1 - (y1 - y0) * v;
+  g.font = FONT; g.strokeStyle = &#x27;#9aa6b1&#x27;; g.fillStyle = &#x27;#58626c&#x27;; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(x0, y1 + .5); g.lineTo(x1, y1 + .5); g.stroke();
+  g.textAlign = &#x27;center&#x27;; g.textBaseline = &#x27;top&#x27;; for (let h = 0; h &lt;= WIN; h += 12) {{ g.fillText(h + &#x27; h&#x27;, X(h), y1 + 8); }}
+  g.textAlign = &#x27;right&#x27;; g.textBaseline = &#x27;middle&#x27;; [0, .25, .5, .75, 1].forEach(v =&gt; g.fillText(Math.round(v * 100) + &#x27;%&#x27;, x0 - 8, Y(v)));
+  g.fillStyle = &#x27;#1c2126&#x27;; g.textAlign = &#x27;center&#x27;; g.fillText(&#x27;Hours after the post&#x27;, (x0 + x1) / 2, y1 + 38);
+  const ends = [];
+  P.forEach(p =&gt; {{ g.strokeStyle = p.color; g.lineWidth = 1.5; g.beginPath(); p.cum.forEach((v, i) =&gt; {{ const x = X(i + 1), y = Y(v / p.total); i ? g.lineTo(x, y) : g.moveTo(X(0), Y(0)), g.lineTo(x, y); }}); g.stroke(); }});
+  if (hov &gt;= 0) {{ g.strokeStyle = &#x27;rgba(28,33,38,.45)&#x27;; g.beginPath(); g.moveTo(X(hov) + .5, y0); g.lineTo(X(hov) + .5, y1); g.stroke(); }}
+}}
+c1.addEventListener(&#x27;pointermove&#x27;, e =&gt; {{
+  const r = c1.getBoundingClientRect(), x0 = 44, x1 = r.width - 70, h = Math.round((e.clientX - r.left - x0) / (x1 - x0) * WIN);
+  if (h &lt; 1 || h &gt; WIN) {{ hov = -1; if (tip) tip.hidden = true; line(); return; }}
+  hov = h; line();
+  if (!tip) {{ tip = document.createElement(&#x27;div&#x27;); tip.className = &#x27;tip&#x27;; w1.appendChild(tip); }}
+  tip.innerHTML = `&lt;div&gt;${{h}} h after the post&lt;/div&gt;&lt;div class=&quot;gt&quot;&gt;&lt;span class=&quot;nm&quot;&gt;&lt;/span&gt;&lt;span class=&quot;hd&quot;&gt;Replies&lt;/span&gt;&lt;span class=&quot;hd&quot;&gt;Share&lt;/span&gt;` +
+    P.map(p =&gt; `&lt;span class=&quot;nm&quot;&gt;&lt;i class=&quot;sw&quot; style=&quot;background:${{p.color}}&quot;&gt;&lt;/i&gt;${{p.name}}&lt;/span&gt;&lt;span&gt;${{p.cum[h - 1].toLocaleString()}}&lt;/span&gt;&lt;span&gt;${{Math.round(100 * p.cum[h - 1] / p.total)}}%&lt;/span&gt;`).join(&#x27;&#x27;) + &#x27;&lt;/div&gt;&#x27;;
+  tip.hidden = false; tip.style.left = Math.min(e.clientX - r.left + 14, r.width - tip.offsetWidth - 4) + &#x27;px&#x27;; tip.style.top = (e.clientY - r.top + 10) + &#x27;px&#x27;;
+}});
+c1.addEventListener(&#x27;pointerleave&#x27;, () =&gt; {{ hov = -1; if (tip) tip.hidden = true; line(); }});
+// horizontal grouped bars; data label at the end of each bar
+function bars(cv, cats, vals, fmt, tipText) {{
+  const wrap = cv.parentElement, ROW = 18, GAP = 14, H = cats.length * (P.length * ROW + GAP) + 12, [g, W] = setup(cv, H), lx = 170, mx = W - 90;
+  const max = Math.max(...vals.flat());
+  g.font = FONT; g.textBaseline = &#x27;middle&#x27;;
+  cats.forEach((c, i) =&gt; {{
+    const top = 6 + i * (P.length * ROW + GAP); g.fillStyle = &#x27;#1c2126&#x27;; g.textAlign = &#x27;right&#x27;; g.fillText(c, lx - 12, top + P.length * ROW / 2);
+    P.forEach((p, j) =&gt; {{ const w = (mx - lx) * vals[j][i] / max, y = top + j * ROW; g.fillStyle = p.color; g.globalAlpha = .9; g.fillRect(lx, y + 2, Math.max(w, 1), ROW - 5); g.globalAlpha = 1;
+      g.fillStyle = &#x27;#1c2126&#x27;; g.textAlign = &#x27;left&#x27;; g.fillText(fmt(vals[j][i]), lx + w + 6, y + ROW / 2); }});
+  }});
+  cv.onpointermove = e =&gt; {{ const r = cv.getBoundingClientRect(), y = e.clientY - r.top - 6, i = Math.floor(y / (P.length * ROW + GAP)), j = Math.floor((y - i * (P.length * ROW + GAP)) / ROW);
+    let t = wrap.querySelector(&#x27;.tip&#x27;); if (i &lt; 0 || i &gt;= cats.length || j &lt; 0 || j &gt;= P.length) {{ if (t) t.hidden = true; return; }}
+    if (!t) {{ t = document.createElement(&#x27;div&#x27;); t.className = &#x27;tip&#x27;; wrap.appendChild(t); }}
+    t.innerHTML = tipText(i, j); t.hidden = false; t.style.left = Math.min(e.clientX - r.left + 14, r.width - t.offsetWidth - 4) + &#x27;px&#x27;; t.style.top = (e.clientY - r.top + 10) + &#x27;px&#x27;; }};
+  cv.onpointerleave = () =&gt; {{ const t = wrap.querySelector(&#x27;.tip&#x27;); if (t) t.hidden = true; }};
+}}
+const bandNames = [&#x27;None&#x27;, &#x27;1 partner&#x27;, &#x27;2 to 4&#x27;, &#x27;5 to 24&#x27;, &#x27;25 or more&#x27;], depthNames = [&#x27;Level 1&#x27;, &#x27;Level 2&#x27;, &#x27;Level 3&#x27;, &#x27;Level 4&#x27;, &#x27;Level 5&#x27;, &#x27;Level 6 and deeper&#x27;];
+function draw() {{
+  line();
+  const bv = P.map(p =&gt; p.bands.map(v =&gt; v / p.repliers));
+  bars(document.getElementById(&#x27;c2&#x27;), bandNames, bv, v =&gt; Math.round(v * 100) + &#x27;%&#x27;, (i, j) =&gt; `&lt;div&gt;${{P[j].name}}&lt;/div&gt;&lt;div&gt;${{bandNames[i]}}: ${{P[j].bands[i].toLocaleString()}} accounts (${{(100 * bv[j][i]).toFixed(1)}}%)&lt;/div&gt;`);
+  const dv = P.map(p =&gt; p.depth.map(v =&gt; v / p.replies));
+  bars(document.getElementById(&#x27;c3&#x27;), depthNames, dv, v =&gt; Math.round(v * 100) + &#x27;%&#x27;, (i, j) =&gt; `&lt;div&gt;${{P[j].name}}&lt;/div&gt;&lt;div&gt;${{depthNames[i]}}: ${{P[j].depth[i].toLocaleString()}} replies (${{(100 * dv[j][i]).toFixed(1)}}%)&lt;/div&gt;`);
+}}
+draw(); new ResizeObserver(draw).observe(document.getElementById(&#x27;w1&#x27;));
+}})();
+&lt;/script&gt;&lt;/body&gt;&lt;/html&gt;&quot;&quot;&quot;
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / &quot;report.html&quot;).write_text(page, encoding=&quot;utf-8&quot;)
+    readme = ROOT / &quot;analysis/reply_network_comparison/README.md&quot;
+    readme.write_text(
+        &quot;# Reply network comparison (experiment)\n\n&quot;
+        &quot;Compares the reply networks of three Truth Social posts (TrumpCare cards, shutdown troop threat, Epstein Bill veto): &quot;
+        &quot;summary measures, arrival speed, partner counts, reply depth and accounts shared across threads. Counts and shares only, &quot;
+        &quot;no network maps and no reply text.\n\n&quot;
+        &quot;- Draft: `drafts/report.html`\n&quot;
+        &quot;- Built by `scripts/one_offs/build_reply_network_comparison.py` from the finished folders under `analysis/reply_network/` &quot;
+        &quot;(summary.json, nodes.tsv) and the stored replies (read-only).\n&quot;
+        &quot;- Replies are limited to 72 hours after each post.\n&quot;, encoding=&quot;utf-8&quot;)
+    print(f&quot;[WROTE] {OUT.relative_to(ROOT)}/report.html&quot;)
+
+
+if __name__ == &quot;__main__&quot;:
+    build()
+</pre></details></section>
+</main>
+<script id="data" type="application/json">{"posts": [{"name": "TrumpCare cards", "color": "#0072B2", "cum": [456, 677, 988, 1256, 1442, 1667, 1812, 1945, 2101, 2165, 2208, 2233, 2254, 2293, 2340, 2383, 2458, 2540, 2603, 2653, 2702, 2753, 2781, 2825, 2871, 2903, 2925, 2938, 2951, 2970, 2982, 2992, 3018, 3028, 3037, 3043, 3045, 3047, 3052, 3063, 3076, 3092, 3110, 3120, 3132, 3150, 3183, 3209, 3221, 3224, 3235, 3254, 3275, 3286, 3294, 3300, 3309, 3314, 3316, 3316, 3316, 3317, 3317, 3318, 3319, 3324, 3333, 3339, 3347, 3355, 3357, 3360], "total": 3360, "bands": [1238, 486, 243, 52, 10], "repliers": 2029, "depth": [1682, 865, 320, 156, 100, 237], "replies": 3360}, {"name": "Shutdown troop threat", "color": "#D55E00", "cum": [2941, 4357, 5217, 5998, 6603, 7133, 7663, 8106, 8455, 8732, 8917, 9076, 9173, 9233, 9276, 9353, 9419, 9514, 9594, 9726, 9842, 9929, 10010, 10059, 10119, 10187, 10254, 10311, 10359, 10390, 10435, 10472, 10505, 10530, 10539, 10549, 10560, 10573, 10588, 10598, 10612, 10622, 10630, 10652, 10668, 10697, 10722, 10741, 10764, 10786, 10819, 10860, 10870, 10891, 10906, 10912, 10918, 10928, 10935, 10944, 10950, 10953, 10956, 10958, 10962, 10967, 10974, 10983, 10994, 11005, 11013, 11016], "total": 11016, "bands": [4806, 1601, 679, 139, 20], "repliers": 7245, "depth": [6224, 3773, 481, 217, 103, 218], "replies": 11016}, {"name": "Epstein Bill veto", "color": "#7b4fd6", "cum": [3625, 6082, 7999, 9736, 11548, 12905, 13893, 14798, 15652, 16387, 17012, 17593, 18041, 18548, 18765, 18975, 19073, 19235, 19417, 19634, 19855, 20052, 20256, 20473, 20628, 20819, 20973, 21095, 21232, 21335, 21392, 21467, 21538, 21645, 21700, 21734, 21793, 21841, 21896, 21925, 21946, 21965, 22000, 22030, 22047, 22074, 22152, 22211, 22296, 22377, 22454, 22539, 22597, 22642, 22695, 22741, 22764, 22806, 22833, 22868, 22921, 22963, 23019, 23059, 23076, 23090, 23099, 23118, 23134, 23160, 23192, 23209], "total": 23209, "bands": [5973, 2599, 1463, 425, 41], "repliers": 10501, "depth": [10854, 6834, 1688, 893, 566, 2374], "replies": 23209}], "win": 72}</script>
+<script>
+(() => {
+const D = JSON.parse(document.getElementById('data').textContent), P = D.posts, WIN = D.win;
+const FONT = '12px Inter, system-ui, sans-serif', DPR = window.devicePixelRatio || 1;
+const short = v => v >= 1e6 ? +(v/1e6).toFixed(1) + 'M' : v >= 1e3 ? +(v/1e3).toFixed(1) + 'k' : String(v);
+function setup(cv, H) { const W = cv.parentElement.clientWidth; cv.width = W * DPR; cv.height = H * DPR; cv.style.height = H + 'px'; const g = cv.getContext('2d'); g.setTransform(DPR,0,0,DPR,0,0); g.clearRect(0,0,W,H); return [g, W]; }
+// chart 1: cumulative share of replies by hour
+const c1 = document.getElementById('c1'), w1 = document.getElementById('w1'); let hov = -1, tip = null;
+function line() {
+  const [g, W] = setup(c1, 380), x0 = 44, x1 = W - 70, y0 = 12, y1 = 320, X = h => x0 + (x1 - x0) * h / WIN, Y = v => y1 - (y1 - y0) * v;
+  g.font = FONT; g.strokeStyle = '#9aa6b1'; g.fillStyle = '#58626c'; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(x0, y1 + .5); g.lineTo(x1, y1 + .5); g.stroke();
+  g.textAlign = 'center'; g.textBaseline = 'top'; for (let h = 0; h <= WIN; h += 12) { g.fillText(h + ' h', X(h), y1 + 8); }
+  g.textAlign = 'right'; g.textBaseline = 'middle'; [0, .25, .5, .75, 1].forEach(v => g.fillText(Math.round(v * 100) + '%', x0 - 8, Y(v)));
+  g.fillStyle = '#1c2126'; g.textAlign = 'center'; g.fillText('Hours after the post', (x0 + x1) / 2, y1 + 38);
+  const ends = [];
+  P.forEach(p => { g.strokeStyle = p.color; g.lineWidth = 1.5; g.beginPath(); p.cum.forEach((v, i) => { const x = X(i + 1), y = Y(v / p.total); i ? g.lineTo(x, y) : g.moveTo(X(0), Y(0)), g.lineTo(x, y); }); g.stroke(); });
+  if (hov >= 0) { g.strokeStyle = 'rgba(28,33,38,.45)'; g.beginPath(); g.moveTo(X(hov) + .5, y0); g.lineTo(X(hov) + .5, y1); g.stroke(); }
+}
+c1.addEventListener('pointermove', e => {
+  const r = c1.getBoundingClientRect(), x0 = 44, x1 = r.width - 70, h = Math.round((e.clientX - r.left - x0) / (x1 - x0) * WIN);
+  if (h < 1 || h > WIN) { hov = -1; if (tip) tip.hidden = true; line(); return; }
+  hov = h; line();
+  if (!tip) { tip = document.createElement('div'); tip.className = 'tip'; w1.appendChild(tip); }
+  tip.innerHTML = `<div>${h} h after the post</div><div class="gt"><span class="nm"></span><span class="hd">Replies</span><span class="hd">Share</span>` +
+    P.map(p => `<span class="nm"><i class="sw" style="background:${p.color}"></i>${p.name}</span><span>${p.cum[h - 1].toLocaleString()}</span><span>${Math.round(100 * p.cum[h - 1] / p.total)}%</span>`).join('') + '</div>';
+  tip.hidden = false; tip.style.left = Math.min(e.clientX - r.left + 14, r.width - tip.offsetWidth - 4) + 'px'; tip.style.top = (e.clientY - r.top + 10) + 'px';
+});
+c1.addEventListener('pointerleave', () => { hov = -1; if (tip) tip.hidden = true; line(); });
+// horizontal grouped bars; data label at the end of each bar
+function bars(cv, cats, vals, fmt, tipText) {
+  const wrap = cv.parentElement, ROW = 18, GAP = 14, H = cats.length * (P.length * ROW + GAP) + 12, [g, W] = setup(cv, H), lx = 170, mx = W - 90;
+  const max = Math.max(...vals.flat());
+  g.font = FONT; g.textBaseline = 'middle';
+  cats.forEach((c, i) => {
+    const top = 6 + i * (P.length * ROW + GAP); g.fillStyle = '#1c2126'; g.textAlign = 'right'; g.fillText(c, lx - 12, top + P.length * ROW / 2);
+    P.forEach((p, j) => { const w = (mx - lx) * vals[j][i] / max, y = top + j * ROW; g.fillStyle = p.color; g.globalAlpha = .9; g.fillRect(lx, y + 2, Math.max(w, 1), ROW - 5); g.globalAlpha = 1;
+      g.fillStyle = '#1c2126'; g.textAlign = 'left'; g.fillText(fmt(vals[j][i]), lx + w + 6, y + ROW / 2); });
+  });
+  cv.onpointermove = e => { const r = cv.getBoundingClientRect(), y = e.clientY - r.top - 6, i = Math.floor(y / (P.length * ROW + GAP)), j = Math.floor((y - i * (P.length * ROW + GAP)) / ROW);
+    let t = wrap.querySelector('.tip'); if (i < 0 || i >= cats.length || j < 0 || j >= P.length) { if (t) t.hidden = true; return; }
+    if (!t) { t = document.createElement('div'); t.className = 'tip'; wrap.appendChild(t); }
+    t.innerHTML = tipText(i, j); t.hidden = false; t.style.left = Math.min(e.clientX - r.left + 14, r.width - t.offsetWidth - 4) + 'px'; t.style.top = (e.clientY - r.top + 10) + 'px'; };
+  cv.onpointerleave = () => { const t = wrap.querySelector('.tip'); if (t) t.hidden = true; };
+}
+const bandNames = ['None', '1 partner', '2 to 4', '5 to 24', '25 or more'], depthNames = ['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5', 'Level 6 and deeper'];
+function draw() {
+  line();
+  const bv = P.map(p => p.bands.map(v => v / p.repliers));
+  bars(document.getElementById('c2'), bandNames, bv, v => Math.round(v * 100) + '%', (i, j) => `<div>${P[j].name}</div><div>${bandNames[i]}: ${P[j].bands[i].toLocaleString()} accounts (${(100 * bv[j][i]).toFixed(1)}%)</div>`);
+  const dv = P.map(p => p.depth.map(v => v / p.replies));
+  bars(document.getElementById('c3'), depthNames, dv, v => Math.round(v * 100) + '%', (i, j) => `<div>${P[j].name}</div><div>${depthNames[i]}: ${P[j].depth[i].toLocaleString()} replies (${(100 * dv[j][i]).toFixed(1)}%)</div>`);
+}
+draw(); new ResizeObserver(draw).observe(document.getElementById('w1'));
+})();
+</script></body></html>
